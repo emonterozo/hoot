@@ -1,11 +1,11 @@
 {
-    "name": "hoot",
-    "short_name": "hoot",
+    "name": "HOOT",
+    "short_name": "HOOT",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#A259FB",
+    "theme_color": "#A259FB",
+    "description": "Your buddy for better wake-ups!",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
