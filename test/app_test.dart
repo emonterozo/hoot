@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hoot/app.dart';
+import 'package:hoot/core/daos/alarm_dao.dart';
 import 'package:hoot/core/daos/history_dao.dart';
 import 'package:hoot/core/daos/user_settings_dao.dart';
 import 'package:hoot/core/database/app_database.dart';
@@ -55,6 +56,9 @@ class _TestAppDatabase extends Fake implements AppDatabase {
 
   @override
   final HistoryDao historyDao = _TestHistoryDao();
+
+  @override
+  final AlarmDao alarmDao = _TestAlarmDao();
 }
 
 class _TestUserSettingsDao extends Fake implements UserSettingsDao {
@@ -72,4 +76,9 @@ class _TestUserSettingsDao extends Fake implements UserSettingsDao {
 class _TestHistoryDao extends Fake implements HistoryDao {
   @override
   Stream<List<HistoryData>> watchHistory({int? limit}) => Stream.value([]);
+}
+
+class _TestAlarmDao extends Fake implements AlarmDao {
+  @override
+  Stream<List<AlarmData>> watchHistory({int? limit}) => Stream.value([]);
 }

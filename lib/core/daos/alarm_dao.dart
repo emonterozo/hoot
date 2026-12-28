@@ -9,25 +9,23 @@ part 'alarm_dao.g.dart';
 class AlarmDao extends DatabaseAccessor<AppDatabase> with _$AlarmDaoMixin {
   AlarmDao(super.db);
 
-  Stream<List<AlarmData>> watchAlarms() {
-    return (select(alarm)..orderBy([(t) => OrderingTerm.asc(t.scheduledAt)])).watch();
+  Stream<List<AlarmData>> watchHistory({int? limit}) {
+    final query = select(alarm)
+      ..orderBy([(t) => OrderingTerm.asc(t.timeOfDay), (t) => OrderingTerm.asc(t.id)]);
+    if (limit != null) query.limit(limit);
+    return query.watch();
   }
 
   Future<int> addAlarm(AlarmCompanion entry) => into(alarm).insert(entry);
 
-  Future<void> setEnable(int id, bool value) => _update(id, AlarmCompanion(enable: Value(value)));
-
-  Future<void> updateAlarm(int id, AlarmCompanion changes) => _update(id, changes);
-
-  Future<void> deleteAlarm(int id) async {
-    await (delete(alarm)..where((t) => t.id.equals(id))).go();
-  }
-
-  Future<void> _update(int id, AlarmCompanion changes) async {
+  Future<void> updateAlarm(int id, AlarmCompanion changes) async {
     await (update(alarm)..where((t) => t.id.equals(id))).write(changes);
   }
 
-  Future<AlarmData?> getAlarm(int id) {
-    return (select(alarm)..where((t) => t.id.equals(id))).getSingleOrNull();
+  Future<void> setIsEnabled(int id, bool value) =>
+      updateAlarm(id, AlarmCompanion(isEnabled: Value(value)));
+
+  Future<void> deleteAlarm(int id) async {
+    await (delete(alarm)..where((t) => t.id.equals(id))).go();
   }
 }

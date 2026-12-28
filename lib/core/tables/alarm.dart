@@ -1,22 +1,31 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
-import 'package:hoot/core/utils/utils.dart';
 
 class Alarm extends Table {
-  IntColumn get id => integer().withDefault(const Constant(1))();
+  IntColumn get id => integer().autoIncrement()();
 
   TextColumn get name => text().withDefault(const Constant(''))();
 
-  DateTimeColumn get scheduledAt => dateTime()();
+  IntColumn get timeOfDay => integer()();
 
-  BoolColumn get enable => boolean().withDefault(const Constant(false))();
+  BoolColumn get isEnabled => boolean().withDefault(const Constant(true))();
+
+  BoolColumn get isRandom => boolean().withDefault(const Constant(false))();
 
   IntColumn get challengeId => integer()();
 
   IntColumn get challengeCount => integer().withDefault(const Constant(1))();
 
-  TextColumn get repeatDays =>
-      text().map(const StringListConverter()).withDefault(const Constant('[]'))();
+  TextColumn get repeatDays => text().map(const IntListConverter())();
+}
+
+class IntListConverter extends TypeConverter<List<int>, String> {
+  const IntListConverter();
 
   @override
-  Set<Column> get primaryKey => {id};
+  List<int> fromSql(String fromDb) => (jsonDecode(fromDb) as List).cast<int>();
+
+  @override
+  String toSql(List<int> value) => jsonEncode(value);
 }

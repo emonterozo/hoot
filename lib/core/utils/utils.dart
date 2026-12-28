@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
+import 'package:hoot/core/database/app_database.dart';
 import 'package:hoot/core/utils/constants.dart';
 import 'package:hoot/widgets/art.dart';
 import 'package:hoot/widgets/history_card.dart';
@@ -59,4 +60,26 @@ class StringListConverter extends TypeConverter<List<String>, String> {
   String toSql(List<String> value) {
     return jsonEncode(value);
   }
+}
+
+DateTime? nextRing(List<AlarmData> alarms, DateTime now) {
+  DateTime? soonest;
+  for (final alarm in alarms) {
+    if (!alarm.isEnabled) continue;
+    // Day 7 covers an alarm that already rang today and repeats next week.
+    for (var i = 0; i <= 7; i++) {
+      final ring = DateTime(
+        now.year,
+        now.month,
+        now.day + i,
+        alarm.timeOfDay ~/ 60,
+        alarm.timeOfDay % 60,
+      );
+      if (alarm.repeatDays.contains(ring.weekday) && ring.isAfter(now)) {
+        if (soonest == null || ring.isBefore(soonest)) soonest = ring;
+        break;
+      }
+    }
+  }
+  return soonest;
 }

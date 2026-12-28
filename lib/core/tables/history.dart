@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart';
 
 class History extends Table {
-  IntColumn get id => integer().withDefault(const Constant(1))();
+  IntColumn get id => integer().autoIncrement()();
 
   DateTimeColumn get scheduledAt => dateTime()();
 
@@ -10,7 +10,4 @@ class History extends Table {
   IntColumn get challengeId => integer()();
 
   IntColumn get challengeCount => integer().withDefault(const Constant(1))();
-
-  @override
-  Set<Column> get primaryKey => {id};
 }

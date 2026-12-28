@@ -45,7 +45,7 @@ class _HistoryTabState extends State<HistoryTab> {
     return StreamBuilder<List<HistoryData>>(
       stream: _history,
       builder: (context, snapshot) {
-        final List<HistoryData> history = snapshot.data ?? [];
+        final List<HistoryData> histories = snapshot.data ?? [];
         // The loaded records stay on screen while the next page loads.
         final loading = !snapshot.hasData && !snapshot.hasError;
 
@@ -54,12 +54,12 @@ class _HistoryTabState extends State<HistoryTab> {
             TabHeader(
               'History',
               subtitle: 'How fast you got up',
-              owl: history.isEmpty ? HootArt.owlAsleep : HootArt.owlOneEyeOpen,
+              owl: histories.isEmpty ? HootArt.owlAsleep : HootArt.owlOneEyeOpen,
             ),
             Expanded(
               child: loading
                   ? const Center(child: CircularProgressIndicator())
-                  : _list(history, EdgeInsets.fromLTRB(24, 12, 24, bottom + 24)),
+                  : _list(histories, EdgeInsets.fromLTRB(24, 12, 24, bottom + 24)),
             ),
           ],
         );
@@ -67,35 +67,32 @@ class _HistoryTabState extends State<HistoryTab> {
     );
   }
 
-  Widget _list(List<HistoryData> history, EdgeInsets padding) {
-    if (history.isEmpty) {
-      return ListView(
-        padding: padding,
-        children: const [
-          EmptyState(
-            title: 'No wake-ups yet',
-            message: 'Beat your first alarm and your result will land here.',
-          ),
-        ],
+  Widget _list(List<HistoryData> histories, EdgeInsets padding) {
+    if (histories.isEmpty) {
+      return Center(
+        child: EmptyState(
+          title: 'No wake-ups yet',
+          message: 'Beat your first alarm and your result will land here.',
+        ),
       );
     }
 
     return NotificationListener<ScrollNotification>(
-      onNotification: (notification) => _onScroll(notification, history.length),
+      onNotification: (notification) => _onScroll(notification, histories.length),
       child: ListView.separated(
         padding: padding,
-        itemCount: history.length,
+        itemCount: histories.length,
         separatorBuilder: (_, _) => const SizedBox(height: 12),
-        itemBuilder: (_, index) => _item(history, index),
+        itemBuilder: (_, index) => _item(histories, index),
       ),
     );
   }
 
   // A card, with the week's heading above the first card of each week.
-  Widget _item(List<HistoryData> history, int index) {
-    final card = _card(history[index]);
-    final week = _weekLabel(history[index].scheduledAt);
-    if (index > 0 && week == _weekLabel(history[index - 1].scheduledAt)) {
+  Widget _item(List<HistoryData> histories, int index) {
+    final card = _card(histories[index]);
+    final week = _weekLabel(histories[index].scheduledAt);
+    if (index > 0 && week == _weekLabel(histories[index - 1].scheduledAt)) {
       return card;
     }
 

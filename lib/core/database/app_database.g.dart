@@ -296,9 +296,10 @@ class $AlarmTable extends Alarm with TableInfo<$AlarmTable, AlarmData> {
     'id',
     aliasedName,
     false,
+    hasAutoIncrement: true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultValue: const Constant(1),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
   );
   static const VerificationMeta _nameMeta = const VerificationMeta('name');
   @override
@@ -310,24 +311,35 @@ class $AlarmTable extends Alarm with TableInfo<$AlarmTable, AlarmData> {
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
-  static const VerificationMeta _scheduledAtMeta = const VerificationMeta('scheduledAt');
+  static const VerificationMeta _timeOfDayMeta = const VerificationMeta('timeOfDay');
   @override
-  late final GeneratedColumn<DateTime> scheduledAt = GeneratedColumn<DateTime>(
-    'scheduled_at',
+  late final GeneratedColumn<int> timeOfDay = GeneratedColumn<int>(
+    'time_of_day',
     aliasedName,
     false,
-    type: DriftSqlType.dateTime,
+    type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _enableMeta = const VerificationMeta('enable');
+  static const VerificationMeta _isEnabledMeta = const VerificationMeta('isEnabled');
   @override
-  late final GeneratedColumn<bool> enable = GeneratedColumn<bool>(
-    'enable',
+  late final GeneratedColumn<bool> isEnabled = GeneratedColumn<bool>(
+    'is_enabled',
     aliasedName,
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("enable" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("is_enabled" IN (0, 1))'),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _isRandomMeta = const VerificationMeta('isRandom');
+  @override
+  late final GeneratedColumn<bool> isRandom = GeneratedColumn<bool>(
+    'is_random',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("is_random" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
   static const VerificationMeta _challengeIdMeta = const VerificationMeta('challengeId');
@@ -350,21 +362,21 @@ class $AlarmTable extends Alarm with TableInfo<$AlarmTable, AlarmData> {
     defaultValue: const Constant(1),
   );
   @override
-  late final GeneratedColumnWithTypeConverter<List<String>, String> repeatDays =
+  late final GeneratedColumnWithTypeConverter<List<int>, String> repeatDays =
       GeneratedColumn<String>(
         'repeat_days',
         aliasedName,
         false,
         type: DriftSqlType.string,
-        requiredDuringInsert: false,
-        defaultValue: const Constant('[]'),
-      ).withConverter<List<String>>($AlarmTable.$converterrepeatDays);
+        requiredDuringInsert: true,
+      ).withConverter<List<int>>($AlarmTable.$converterrepeatDays);
   @override
   List<GeneratedColumn> get $columns => [
     id,
     name,
-    scheduledAt,
-    enable,
+    timeOfDay,
+    isEnabled,
+    isRandom,
     challengeId,
     challengeCount,
     repeatDays,
@@ -387,16 +399,25 @@ class $AlarmTable extends Alarm with TableInfo<$AlarmTable, AlarmData> {
     if (data.containsKey('name')) {
       context.handle(_nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
     }
-    if (data.containsKey('scheduled_at')) {
+    if (data.containsKey('time_of_day')) {
       context.handle(
-        _scheduledAtMeta,
-        scheduledAt.isAcceptableOrUnknown(data['scheduled_at']!, _scheduledAtMeta),
+        _timeOfDayMeta,
+        timeOfDay.isAcceptableOrUnknown(data['time_of_day']!, _timeOfDayMeta),
       );
     } else if (isInserting) {
-      context.missing(_scheduledAtMeta);
+      context.missing(_timeOfDayMeta);
     }
-    if (data.containsKey('enable')) {
-      context.handle(_enableMeta, enable.isAcceptableOrUnknown(data['enable']!, _enableMeta));
+    if (data.containsKey('is_enabled')) {
+      context.handle(
+        _isEnabledMeta,
+        isEnabled.isAcceptableOrUnknown(data['is_enabled']!, _isEnabledMeta),
+      );
+    }
+    if (data.containsKey('is_random')) {
+      context.handle(
+        _isRandomMeta,
+        isRandom.isAcceptableOrUnknown(data['is_random']!, _isRandomMeta),
+      );
     }
     if (data.containsKey('challenge_id')) {
       context.handle(
@@ -423,13 +444,17 @@ class $AlarmTable extends Alarm with TableInfo<$AlarmTable, AlarmData> {
     return AlarmData(
       id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
       name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!,
-      scheduledAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}scheduled_at'],
+      timeOfDay: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}time_of_day'],
       )!,
-      enable: attachedDatabase.typeMapping.read(
+      isEnabled: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
-        data['${effectivePrefix}enable'],
+        data['${effectivePrefix}is_enabled'],
+      )!,
+      isRandom: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_random'],
       )!,
       challengeId: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
@@ -453,22 +478,24 @@ class $AlarmTable extends Alarm with TableInfo<$AlarmTable, AlarmData> {
     return $AlarmTable(attachedDatabase, alias);
   }
 
-  static TypeConverter<List<String>, String> $converterrepeatDays = const StringListConverter();
+  static TypeConverter<List<int>, String> $converterrepeatDays = const IntListConverter();
 }
 
 class AlarmData extends DataClass implements Insertable<AlarmData> {
   final int id;
   final String name;
-  final DateTime scheduledAt;
-  final bool enable;
+  final int timeOfDay;
+  final bool isEnabled;
+  final bool isRandom;
   final int challengeId;
   final int challengeCount;
-  final List<String> repeatDays;
+  final List<int> repeatDays;
   const AlarmData({
     required this.id,
     required this.name,
-    required this.scheduledAt,
-    required this.enable,
+    required this.timeOfDay,
+    required this.isEnabled,
+    required this.isRandom,
     required this.challengeId,
     required this.challengeCount,
     required this.repeatDays,
@@ -478,8 +505,9 @@ class AlarmData extends DataClass implements Insertable<AlarmData> {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
     map['name'] = Variable<String>(name);
-    map['scheduled_at'] = Variable<DateTime>(scheduledAt);
-    map['enable'] = Variable<bool>(enable);
+    map['time_of_day'] = Variable<int>(timeOfDay);
+    map['is_enabled'] = Variable<bool>(isEnabled);
+    map['is_random'] = Variable<bool>(isRandom);
     map['challenge_id'] = Variable<int>(challengeId);
     map['challenge_count'] = Variable<int>(challengeCount);
     {
@@ -492,8 +520,9 @@ class AlarmData extends DataClass implements Insertable<AlarmData> {
     return AlarmCompanion(
       id: Value(id),
       name: Value(name),
-      scheduledAt: Value(scheduledAt),
-      enable: Value(enable),
+      timeOfDay: Value(timeOfDay),
+      isEnabled: Value(isEnabled),
+      isRandom: Value(isRandom),
       challengeId: Value(challengeId),
       challengeCount: Value(challengeCount),
       repeatDays: Value(repeatDays),
@@ -505,11 +534,12 @@ class AlarmData extends DataClass implements Insertable<AlarmData> {
     return AlarmData(
       id: serializer.fromJson<int>(json['id']),
       name: serializer.fromJson<String>(json['name']),
-      scheduledAt: serializer.fromJson<DateTime>(json['scheduledAt']),
-      enable: serializer.fromJson<bool>(json['enable']),
+      timeOfDay: serializer.fromJson<int>(json['timeOfDay']),
+      isEnabled: serializer.fromJson<bool>(json['isEnabled']),
+      isRandom: serializer.fromJson<bool>(json['isRandom']),
       challengeId: serializer.fromJson<int>(json['challengeId']),
       challengeCount: serializer.fromJson<int>(json['challengeCount']),
-      repeatDays: serializer.fromJson<List<String>>(json['repeatDays']),
+      repeatDays: serializer.fromJson<List<int>>(json['repeatDays']),
     );
   }
   @override
@@ -518,27 +548,30 @@ class AlarmData extends DataClass implements Insertable<AlarmData> {
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'name': serializer.toJson<String>(name),
-      'scheduledAt': serializer.toJson<DateTime>(scheduledAt),
-      'enable': serializer.toJson<bool>(enable),
+      'timeOfDay': serializer.toJson<int>(timeOfDay),
+      'isEnabled': serializer.toJson<bool>(isEnabled),
+      'isRandom': serializer.toJson<bool>(isRandom),
       'challengeId': serializer.toJson<int>(challengeId),
       'challengeCount': serializer.toJson<int>(challengeCount),
-      'repeatDays': serializer.toJson<List<String>>(repeatDays),
+      'repeatDays': serializer.toJson<List<int>>(repeatDays),
     };
   }
 
   AlarmData copyWith({
     int? id,
     String? name,
-    DateTime? scheduledAt,
-    bool? enable,
+    int? timeOfDay,
+    bool? isEnabled,
+    bool? isRandom,
     int? challengeId,
     int? challengeCount,
-    List<String>? repeatDays,
+    List<int>? repeatDays,
   }) => AlarmData(
     id: id ?? this.id,
     name: name ?? this.name,
-    scheduledAt: scheduledAt ?? this.scheduledAt,
-    enable: enable ?? this.enable,
+    timeOfDay: timeOfDay ?? this.timeOfDay,
+    isEnabled: isEnabled ?? this.isEnabled,
+    isRandom: isRandom ?? this.isRandom,
     challengeId: challengeId ?? this.challengeId,
     challengeCount: challengeCount ?? this.challengeCount,
     repeatDays: repeatDays ?? this.repeatDays,
@@ -547,8 +580,9 @@ class AlarmData extends DataClass implements Insertable<AlarmData> {
     return AlarmData(
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
-      scheduledAt: data.scheduledAt.present ? data.scheduledAt.value : this.scheduledAt,
-      enable: data.enable.present ? data.enable.value : this.enable,
+      timeOfDay: data.timeOfDay.present ? data.timeOfDay.value : this.timeOfDay,
+      isEnabled: data.isEnabled.present ? data.isEnabled.value : this.isEnabled,
+      isRandom: data.isRandom.present ? data.isRandom.value : this.isRandom,
       challengeId: data.challengeId.present ? data.challengeId.value : this.challengeId,
       challengeCount: data.challengeCount.present ? data.challengeCount.value : this.challengeCount,
       repeatDays: data.repeatDays.present ? data.repeatDays.value : this.repeatDays,
@@ -560,8 +594,9 @@ class AlarmData extends DataClass implements Insertable<AlarmData> {
     return (StringBuffer('AlarmData(')
           ..write('id: $id, ')
           ..write('name: $name, ')
-          ..write('scheduledAt: $scheduledAt, ')
-          ..write('enable: $enable, ')
+          ..write('timeOfDay: $timeOfDay, ')
+          ..write('isEnabled: $isEnabled, ')
+          ..write('isRandom: $isRandom, ')
           ..write('challengeId: $challengeId, ')
           ..write('challengeCount: $challengeCount, ')
           ..write('repeatDays: $repeatDays')
@@ -570,16 +605,25 @@ class AlarmData extends DataClass implements Insertable<AlarmData> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, name, scheduledAt, enable, challengeId, challengeCount, repeatDays);
+  int get hashCode => Object.hash(
+    id,
+    name,
+    timeOfDay,
+    isEnabled,
+    isRandom,
+    challengeId,
+    challengeCount,
+    repeatDays,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is AlarmData &&
           other.id == this.id &&
           other.name == this.name &&
-          other.scheduledAt == this.scheduledAt &&
-          other.enable == this.enable &&
+          other.timeOfDay == this.timeOfDay &&
+          other.isEnabled == this.isEnabled &&
+          other.isRandom == this.isRandom &&
           other.challengeId == this.challengeId &&
           other.challengeCount == this.challengeCount &&
           other.repeatDays == this.repeatDays);
@@ -588,16 +632,18 @@ class AlarmData extends DataClass implements Insertable<AlarmData> {
 class AlarmCompanion extends UpdateCompanion<AlarmData> {
   final Value<int> id;
   final Value<String> name;
-  final Value<DateTime> scheduledAt;
-  final Value<bool> enable;
+  final Value<int> timeOfDay;
+  final Value<bool> isEnabled;
+  final Value<bool> isRandom;
   final Value<int> challengeId;
   final Value<int> challengeCount;
-  final Value<List<String>> repeatDays;
+  final Value<List<int>> repeatDays;
   const AlarmCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
-    this.scheduledAt = const Value.absent(),
-    this.enable = const Value.absent(),
+    this.timeOfDay = const Value.absent(),
+    this.isEnabled = const Value.absent(),
+    this.isRandom = const Value.absent(),
     this.challengeId = const Value.absent(),
     this.challengeCount = const Value.absent(),
     this.repeatDays = const Value.absent(),
@@ -605,18 +651,21 @@ class AlarmCompanion extends UpdateCompanion<AlarmData> {
   AlarmCompanion.insert({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
-    required DateTime scheduledAt,
-    this.enable = const Value.absent(),
+    required int timeOfDay,
+    this.isEnabled = const Value.absent(),
+    this.isRandom = const Value.absent(),
     required int challengeId,
     this.challengeCount = const Value.absent(),
-    this.repeatDays = const Value.absent(),
-  }) : scheduledAt = Value(scheduledAt),
-       challengeId = Value(challengeId);
+    required List<int> repeatDays,
+  }) : timeOfDay = Value(timeOfDay),
+       challengeId = Value(challengeId),
+       repeatDays = Value(repeatDays);
   static Insertable<AlarmData> custom({
     Expression<int>? id,
     Expression<String>? name,
-    Expression<DateTime>? scheduledAt,
-    Expression<bool>? enable,
+    Expression<int>? timeOfDay,
+    Expression<bool>? isEnabled,
+    Expression<bool>? isRandom,
     Expression<int>? challengeId,
     Expression<int>? challengeCount,
     Expression<String>? repeatDays,
@@ -624,8 +673,9 @@ class AlarmCompanion extends UpdateCompanion<AlarmData> {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (name != null) 'name': name,
-      if (scheduledAt != null) 'scheduled_at': scheduledAt,
-      if (enable != null) 'enable': enable,
+      if (timeOfDay != null) 'time_of_day': timeOfDay,
+      if (isEnabled != null) 'is_enabled': isEnabled,
+      if (isRandom != null) 'is_random': isRandom,
       if (challengeId != null) 'challenge_id': challengeId,
       if (challengeCount != null) 'challenge_count': challengeCount,
       if (repeatDays != null) 'repeat_days': repeatDays,
@@ -635,17 +685,19 @@ class AlarmCompanion extends UpdateCompanion<AlarmData> {
   AlarmCompanion copyWith({
     Value<int>? id,
     Value<String>? name,
-    Value<DateTime>? scheduledAt,
-    Value<bool>? enable,
+    Value<int>? timeOfDay,
+    Value<bool>? isEnabled,
+    Value<bool>? isRandom,
     Value<int>? challengeId,
     Value<int>? challengeCount,
-    Value<List<String>>? repeatDays,
+    Value<List<int>>? repeatDays,
   }) {
     return AlarmCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
-      scheduledAt: scheduledAt ?? this.scheduledAt,
-      enable: enable ?? this.enable,
+      timeOfDay: timeOfDay ?? this.timeOfDay,
+      isEnabled: isEnabled ?? this.isEnabled,
+      isRandom: isRandom ?? this.isRandom,
       challengeId: challengeId ?? this.challengeId,
       challengeCount: challengeCount ?? this.challengeCount,
       repeatDays: repeatDays ?? this.repeatDays,
@@ -661,11 +713,14 @@ class AlarmCompanion extends UpdateCompanion<AlarmData> {
     if (name.present) {
       map['name'] = Variable<String>(name.value);
     }
-    if (scheduledAt.present) {
-      map['scheduled_at'] = Variable<DateTime>(scheduledAt.value);
+    if (timeOfDay.present) {
+      map['time_of_day'] = Variable<int>(timeOfDay.value);
     }
-    if (enable.present) {
-      map['enable'] = Variable<bool>(enable.value);
+    if (isEnabled.present) {
+      map['is_enabled'] = Variable<bool>(isEnabled.value);
+    }
+    if (isRandom.present) {
+      map['is_random'] = Variable<bool>(isRandom.value);
     }
     if (challengeId.present) {
       map['challenge_id'] = Variable<int>(challengeId.value);
@@ -686,8 +741,9 @@ class AlarmCompanion extends UpdateCompanion<AlarmData> {
     return (StringBuffer('AlarmCompanion(')
           ..write('id: $id, ')
           ..write('name: $name, ')
-          ..write('scheduledAt: $scheduledAt, ')
-          ..write('enable: $enable, ')
+          ..write('timeOfDay: $timeOfDay, ')
+          ..write('isEnabled: $isEnabled, ')
+          ..write('isRandom: $isRandom, ')
           ..write('challengeId: $challengeId, ')
           ..write('challengeCount: $challengeCount, ')
           ..write('repeatDays: $repeatDays')
@@ -707,9 +763,10 @@ class $HistoryTable extends History with TableInfo<$HistoryTable, HistoryData> {
     'id',
     aliasedName,
     false,
+    hasAutoIncrement: true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultValue: const Constant(1),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
   );
   static const VerificationMeta _scheduledAtMeta = const VerificationMeta('scheduledAt');
   @override
@@ -1199,20 +1256,22 @@ typedef $$UserSettingsTableProcessedTableManager =
 typedef $$AlarmTableCreateCompanionBuilder = AlarmCompanion Function({
   Value<int> id,
   Value<String> name,
-  required DateTime scheduledAt,
-  Value<bool> enable,
+  required int timeOfDay,
+  Value<bool> isEnabled,
+  Value<bool> isRandom,
   required int challengeId,
   Value<int> challengeCount,
-  Value<List<String>> repeatDays,
+  required List<int> repeatDays,
 });
 typedef $$AlarmTableUpdateCompanionBuilder = AlarmCompanion Function({
   Value<int> id,
   Value<String> name,
-  Value<DateTime> scheduledAt,
-  Value<bool> enable,
+  Value<int> timeOfDay,
+  Value<bool> isEnabled,
+  Value<bool> isRandom,
   Value<int> challengeId,
   Value<int> challengeCount,
-  Value<List<String>> repeatDays,
+  Value<List<int>> repeatDays,
 });
 
 class $$AlarmTableFilterComposer extends Composer<_$AppDatabase, $AlarmTable> {
@@ -1229,11 +1288,14 @@ class $$AlarmTableFilterComposer extends Composer<_$AppDatabase, $AlarmTable> {
   ColumnFilters<String> get name =>
       $composableBuilder(column: $table.name, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get scheduledAt =>
-      $composableBuilder(column: $table.scheduledAt, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get timeOfDay =>
+      $composableBuilder(column: $table.timeOfDay, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<bool> get enable =>
-      $composableBuilder(column: $table.enable, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get isEnabled =>
+      $composableBuilder(column: $table.isEnabled, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isRandom =>
+      $composableBuilder(column: $table.isRandom, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<int> get challengeId =>
       $composableBuilder(column: $table.challengeId, builder: (column) => ColumnFilters(column));
@@ -1241,11 +1303,10 @@ class $$AlarmTableFilterComposer extends Composer<_$AppDatabase, $AlarmTable> {
   ColumnFilters<int> get challengeCount =>
       $composableBuilder(column: $table.challengeCount, builder: (column) => ColumnFilters(column));
 
-  ColumnWithTypeConverterFilters<List<String>, List<String>, String> get repeatDays =>
-      $composableBuilder(
-        column: $table.repeatDays,
-        builder: (column) => ColumnWithTypeConverterFilters(column),
-      );
+  ColumnWithTypeConverterFilters<List<int>, List<int>, String> get repeatDays => $composableBuilder(
+    column: $table.repeatDays,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
 }
 
 class $$AlarmTableOrderingComposer extends Composer<_$AppDatabase, $AlarmTable> {
@@ -1262,11 +1323,14 @@ class $$AlarmTableOrderingComposer extends Composer<_$AppDatabase, $AlarmTable> 
   ColumnOrderings<String> get name =>
       $composableBuilder(column: $table.name, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get scheduledAt =>
-      $composableBuilder(column: $table.scheduledAt, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get timeOfDay =>
+      $composableBuilder(column: $table.timeOfDay, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<bool> get enable =>
-      $composableBuilder(column: $table.enable, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get isEnabled =>
+      $composableBuilder(column: $table.isEnabled, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isRandom =>
+      $composableBuilder(column: $table.isRandom, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<int> get challengeId =>
       $composableBuilder(column: $table.challengeId, builder: (column) => ColumnOrderings(column));
@@ -1293,11 +1357,14 @@ class $$AlarmTableAnnotationComposer extends Composer<_$AppDatabase, $AlarmTable
   GeneratedColumn<String> get name =>
       $composableBuilder(column: $table.name, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get scheduledAt =>
-      $composableBuilder(column: $table.scheduledAt, builder: (column) => column);
+  GeneratedColumn<int> get timeOfDay =>
+      $composableBuilder(column: $table.timeOfDay, builder: (column) => column);
 
-  GeneratedColumn<bool> get enable =>
-      $composableBuilder(column: $table.enable, builder: (column) => column);
+  GeneratedColumn<bool> get isEnabled =>
+      $composableBuilder(column: $table.isEnabled, builder: (column) => column);
+
+  GeneratedColumn<bool> get isRandom =>
+      $composableBuilder(column: $table.isRandom, builder: (column) => column);
 
   GeneratedColumn<int> get challengeId =>
       $composableBuilder(column: $table.challengeId, builder: (column) => column);
@@ -1305,7 +1372,7 @@ class $$AlarmTableAnnotationComposer extends Composer<_$AppDatabase, $AlarmTable
   GeneratedColumn<int> get challengeCount =>
       $composableBuilder(column: $table.challengeCount, builder: (column) => column);
 
-  GeneratedColumnWithTypeConverter<List<String>, String> get repeatDays =>
+  GeneratedColumnWithTypeConverter<List<int>, String> get repeatDays =>
       $composableBuilder(column: $table.repeatDays, builder: (column) => column);
 }
 
@@ -1336,16 +1403,18 @@ class $$AlarmTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 Value<String> name = const Value.absent(),
-                Value<DateTime> scheduledAt = const Value.absent(),
-                Value<bool> enable = const Value.absent(),
+                Value<int> timeOfDay = const Value.absent(),
+                Value<bool> isEnabled = const Value.absent(),
+                Value<bool> isRandom = const Value.absent(),
                 Value<int> challengeId = const Value.absent(),
                 Value<int> challengeCount = const Value.absent(),
-                Value<List<String>> repeatDays = const Value.absent(),
+                Value<List<int>> repeatDays = const Value.absent(),
               }) => AlarmCompanion(
                 id: id,
                 name: name,
-                scheduledAt: scheduledAt,
-                enable: enable,
+                timeOfDay: timeOfDay,
+                isEnabled: isEnabled,
+                isRandom: isRandom,
                 challengeId: challengeId,
                 challengeCount: challengeCount,
                 repeatDays: repeatDays,
@@ -1354,16 +1423,18 @@ class $$AlarmTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 Value<String> name = const Value.absent(),
-                required DateTime scheduledAt,
-                Value<bool> enable = const Value.absent(),
+                required int timeOfDay,
+                Value<bool> isEnabled = const Value.absent(),
+                Value<bool> isRandom = const Value.absent(),
                 required int challengeId,
                 Value<int> challengeCount = const Value.absent(),
-                Value<List<String>> repeatDays = const Value.absent(),
+                required List<int> repeatDays,
               }) => AlarmCompanion.insert(
                 id: id,
                 name: name,
-                scheduledAt: scheduledAt,
-                enable: enable,
+                timeOfDay: timeOfDay,
+                isEnabled: isEnabled,
+                isRandom: isRandom,
                 challengeId: challengeId,
                 challengeCount: challengeCount,
                 repeatDays: repeatDays,
