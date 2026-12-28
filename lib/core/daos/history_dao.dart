@@ -9,8 +9,11 @@ part 'history_dao.g.dart';
 class HistoryDao extends DatabaseAccessor<AppDatabase> with _$HistoryDaoMixin {
   HistoryDao(super.db);
 
-  Stream<List<HistoryData>> watchHistory() {
-    return (select(history)..orderBy([(t) => OrderingTerm.desc(t.scheduledAt)])).watch();
+  Stream<List<HistoryData>> watchHistory({int? limit}) {
+    final query = select(history)
+      ..orderBy([(t) => OrderingTerm.desc(t.scheduledAt), (t) => OrderingTerm.desc(t.id)]);
+    if (limit != null) query.limit(limit);
+    return query.watch();
   }
 
   Future<int> addHistory(HistoryCompanion entry) => into(history).insert(entry);

@@ -7,6 +7,8 @@ class SettingsTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(children: [TabHeader('Settings', owl: HootArt.owlAsleep)]);
+    return Column(
+      children: [TabHeader('Settings', subtitle: '', owl: HootArt.owlAsleep)],
+    );
   }
 }

@@ -191,5 +191,5 @@ class _TestHistoryDao extends Fake implements HistoryDao {
   final Stream<List<HistoryData>> records;
 
   @override
-  Stream<List<HistoryData>> watchHistory() => records;
+  Stream<List<HistoryData>> watchHistory({int? limit}) => records;
 }

@@ -7,6 +7,8 @@ class AlarmTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(children: [TabHeader('Alarm', owl: HootArt.owlAsleep)]);
+    return Column(
+      children: [TabHeader('Alarms', subtitle: '', owl: HootArt.owlAsleep)],
+    );
   }
 }
