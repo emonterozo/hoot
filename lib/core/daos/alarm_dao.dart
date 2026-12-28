@@ -9,7 +9,7 @@ part 'alarm_dao.g.dart';
 class AlarmDao extends DatabaseAccessor<AppDatabase> with _$AlarmDaoMixin {
   AlarmDao(super.db);
 
-  Stream<List<AlarmData>> watchHistory({int? limit}) {
+  Stream<List<AlarmData>> watchAlarms({int? limit}) {
     final query = select(alarm)
       ..orderBy([(t) => OrderingTerm.asc(t.timeOfDay), (t) => OrderingTerm.asc(t.id)]);
     if (limit != null) query.limit(limit);
@@ -28,4 +28,7 @@ class AlarmDao extends DatabaseAccessor<AppDatabase> with _$AlarmDaoMixin {
   Future<void> deleteAlarm(int id) async {
     await (delete(alarm)..where((t) => t.id.equals(id))).go();
   }
+
+  Future<AlarmData?> getAlarm(int id) =>
+      (select(alarm)..where((t) => t.id.equals(id))).getSingleOrNull();
 }

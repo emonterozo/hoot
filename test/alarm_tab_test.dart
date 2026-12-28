@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hoot/core/daos/alarm_dao.dart';
 import 'package:hoot/core/database/app_database.dart';
+import 'package:hoot/core/services/alarm_scheduler.dart';
 import 'package:hoot/screens/main/alarm_tab.dart';
 import 'package:hoot/screens/main/tab_header.dart';
 import 'package:hoot/widgets/add_button.dart';
@@ -83,15 +84,20 @@ void main() {
     expect(_header(tester).owl, HootArt.owlAsleep);
   });
 
-  testWidgets('saves the switch of the alarm that was tapped', (tester) async {
+  testWidgets('saves and reschedules the alarm whose switch was tapped', (tester) async {
     final dao = _TestAlarmDao([_alarm(id: 1), _alarm(id: 2, isEnabled: false)]);
-    await _pumpAlarmTab(tester, dao);
+    final scheduler = _TestAlarmScheduler(dao);
+    await _pumpAlarmTab(tester, dao, scheduler: scheduler);
     await tester.pumpAndSettle();
 
     await tester.tap(find.byType(Switch).first);
+    await tester.pump();
     await tester.tap(find.byType(Switch).last);
+    await tester.pump();
 
     expect(dao.saved, [(1, false), (2, true)]);
+    // The scheduler reads the alarm back, so each save must come first.
+    expect(scheduler.synced, [(1, false), (2, true)]);
   });
 
   testWidgets('loads a page at each scroll end until none are left', (tester) async {
@@ -121,14 +127,21 @@ void main() {
 
 TabHeader _header(WidgetTester tester) => tester.widget(find.byType(TabHeader));
 
-Future<void> _pumpAlarmTab(WidgetTester tester, AlarmDao dao) async {
+Future<void> _pumpAlarmTab(
+  WidgetTester tester,
+  _TestAlarmDao dao, {
+  AlarmScheduler? scheduler,
+}) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(402, 874);
   addTearDown(tester.view.reset);
 
   await tester.pumpWidget(
-    Provider<AppDatabase>.value(
-      value: _TestAppDatabase(dao),
+    MultiProvider(
+      providers: [
+        Provider<AppDatabase>.value(value: _TestAppDatabase(dao)),
+        Provider<AlarmScheduler>.value(value: scheduler ?? _TestAlarmScheduler(dao)),
+      ],
       child: const MaterialApp(home: Scaffold(body: AlarmTab())),
     ),
   );
@@ -172,11 +185,26 @@ class _TestAlarmDao extends Fake implements AlarmDao {
   final saved = <(int, bool)>[];
 
   @override
-  Stream<List<AlarmData>> watchHistory({int? limit}) {
+  Stream<List<AlarmData>> watchAlarms({int? limit}) {
     limits.add(limit);
     return stream ?? Stream.value(records.take(limit ?? records.length).toList());
   }
 
   @override
   Future<void> setIsEnabled(int id, bool value) async => saved.add((id, value));
+}
+
+class _TestAlarmScheduler extends Fake implements AlarmScheduler {
+  _TestAlarmScheduler(this.dao);
+
+  final _TestAlarmDao dao;
+
+  /// The saved switch of each alarm at the moment it was synced.
+  final synced = <(int, bool)>[];
+
+  @override
+  Future<bool> sync(int alarmId) async {
+    synced.add(dao.saved.lastWhere((saved) => saved.$1 == alarmId));
+    return true;
+  }
 }

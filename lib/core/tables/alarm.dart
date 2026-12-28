@@ -17,6 +17,7 @@ class Alarm extends Table {
 
   IntColumn get challengeCount => integer().withDefault(const Constant(1))();
 
+  // 1 is Monday and 7 is Sunday. Empty for an alarm that rings once.
   TextColumn get repeatDays => text().map(const IntListConverter())();
 }
 

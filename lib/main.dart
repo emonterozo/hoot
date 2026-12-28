@@ -1,18 +1,22 @@
 import 'package:hoot/core/database/app_database.dart';
+import 'package:hoot/core/services/alarm_scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'app.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
   final database = AppDatabase();
+  final scheduler = AlarmScheduler(database.alarmDao);
+  await scheduler.init();
 
   runApp(
-    Provider<AppDatabase>(
-      create: (_) => database,
-      dispose: (_, db) => db.close(),
+    MultiProvider(
+      providers: [
+        Provider<AppDatabase>(create: (_) => database, dispose: (_, db) => db.close()),
+        Provider<AlarmScheduler>.value(value: scheduler),
+      ],
       child: const MyApp(),
     ),
   );

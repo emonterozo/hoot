@@ -20,7 +20,7 @@ class AlarmCard extends StatelessWidget {
   // Minutes after midnight, so 6:30 AM is 390.
   final int timeOfDay;
 
-  // 1 is Monday and 7 is Sunday.
+  // 1 is Monday and 7 is Sunday. Empty for an alarm that rings once.
   final List<int> repeatDays;
 
   final int challengeId;
@@ -143,6 +143,7 @@ class AlarmCard extends StatelessWidget {
   String get _days {
     const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     final days = {...repeatDays}.toList()..sort();
+    if (days.isEmpty) return 'Once';
     if (days.length == 7) return 'Every day';
     if (days.length == 5 && days.last == 5) return 'Weekdays';
     return days.map((day) => names[day - 1]).join(', ');

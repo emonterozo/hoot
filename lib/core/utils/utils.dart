@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:drift/drift.dart';
 import 'package:hoot/core/database/app_database.dart';
@@ -46,7 +47,13 @@ HistoryStatus getHistoryStatus(Duration duration) {
   return HistoryStatus.onTime;
 }
 
-({HootArt art, String name, String suffix})? getChallenge(int id) => challenges[id];
+({HootArt art, int max, int min, String name, int step, String suffix})? getChallenge(int id) =>
+    challenges[id];
+
+int randomCount(int challengeId) {
+  final c = challenges[challengeId]!;
+  return c.min + Random().nextInt((c.max - c.min) ~/ c.step + 1) * c.step;
+}
 
 class StringListConverter extends TypeConverter<List<String>, String> {
   const StringListConverter();
@@ -75,7 +82,9 @@ DateTime? nextRing(List<AlarmData> alarms, DateTime now) {
         alarm.timeOfDay ~/ 60,
         alarm.timeOfDay % 60,
       );
-      if (alarm.repeatDays.contains(ring.weekday) && ring.isAfter(now)) {
+      // An alarm without repeat days rings once, on the first day it can.
+      final onDay = alarm.repeatDays.isEmpty || alarm.repeatDays.contains(ring.weekday);
+      if (onDay && ring.isAfter(now)) {
         if (soonest == null || ring.isBefore(soonest)) soonest = ring;
         break;
       }

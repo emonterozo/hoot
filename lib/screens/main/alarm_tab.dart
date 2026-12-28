@@ -1,8 +1,10 @@
 import 'package:hoot/core/database/app_database.dart';
+import 'package:hoot/core/services/alarm_scheduler.dart';
 import 'package:hoot/core/utils/utils.dart';
 import 'package:hoot/screens/main/tab_header.dart';
 import 'package:hoot/widgets/add_button.dart';
 import 'package:hoot/widgets/alarm_card.dart';
+import 'package:hoot/widgets/alarm_form.dart';
 import 'package:hoot/widgets/art.dart';
 import 'package:hoot/widgets/empty_state.dart';
 import 'package:material_ui/material_ui.dart';
@@ -25,7 +27,7 @@ class _AlarmTabState extends State<AlarmTab> {
   late Stream<List<AlarmData>> _alarm = _watch();
 
   Stream<List<AlarmData>> _watch() =>
-      context.read<AppDatabase>().alarmDao.watchHistory(limit: _limit);
+      context.read<AppDatabase>().alarmDao.watchAlarms(limit: _limit);
 
   bool _onScroll(ScrollNotification notification, int loaded) {
     // Fewer records than the limit means a page is still loading or none are left.
@@ -73,11 +75,7 @@ class _AlarmTabState extends State<AlarmTab> {
             Positioned(
               right: 24,
               bottom: bottom + 24,
-              child: AddButton(
-                onPressed: () {
-                  // Open the add alarm screen here.
-                },
-              ),
+              child: AddButton(onPressed: () => showAlarmForm(context)),
             ),
           ],
         );
@@ -106,19 +104,25 @@ class _AlarmTabState extends State<AlarmTab> {
     );
   }
 
-  Widget _card(AlarmData alarms) {
-    final id = alarms.isRandom ? 0 : alarms.challengeId;
+  Widget _card(AlarmData alarm) {
+    final id = alarm.isRandom ? 0 : alarm.challengeId;
     final challenge = getChallenge(id);
 
     return AlarmCard(
-      timeOfDay: alarms.timeOfDay,
-      name: alarms.name,
-      repeatDays: alarms.repeatDays,
+      timeOfDay: alarm.timeOfDay,
+      name: alarm.name.isEmpty ? 'Rise and Hoot' : alarm.name,
+      repeatDays: alarm.repeatDays,
       challengeId: id,
-      challenge: alarms.isRandom ? 'Random challenge' : challenge!.name,
-      isEnabled: alarms.isEnabled,
-      onChanged: (on) => context.read<AppDatabase>().alarmDao.setIsEnabled(alarms.id, on),
-      onTap: () {},
+      challenge: alarm.isRandom ? 'Random challenge' : challenge!.name,
+      isEnabled: alarm.isEnabled,
+      onChanged: (on) async {
+        final scheduler = context.read<AlarmScheduler>();
+        await context.read<AppDatabase>().alarmDao.setIsEnabled(alarm.id, on);
+        await scheduler.sync(alarm.id);
+      },
+      onTap: () async {
+        await showAlarmForm(context, alarm: alarm);
+      },
     );
   }
 }

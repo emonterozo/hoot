@@ -1,7 +1,8 @@
 import 'package:hoot/core/database/app_database.dart';
-import 'package:hoot/screens/intro_flow.dart';
+import 'package:hoot/screens/intro/intro_flow.dart';
+import 'package:hoot/screens/intro/splash_welcome.dart';
 import 'package:hoot/screens/main/main_screen.dart';
-import 'package:hoot/screens/splash_welcome.dart';
+import 'package:hoot/screens/ring/ring_listener.dart';
 import 'package:hoot/theme/brand.dart';
 import 'package:hoot/theme/type.dart';
 import 'package:hoot/widgets/smooth_route.dart';
@@ -17,6 +18,7 @@ class MyApp extends StatefulWidget {
 
 class _MyAppState extends State<MyApp> {
   bool _isOnboardingCompleted = false;
+  final _navigatorKey = GlobalKey<NavigatorState>();
 
   @override
   void initState() {
@@ -38,8 +40,10 @@ class _MyAppState extends State<MyApp> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
+  Widget build(BuildContext context) => RingListener(
+    navigatorKey: _navigatorKey,
+    child: MaterialApp(
+      navigatorKey: _navigatorKey,
       title: 'HOOT',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
@@ -81,6 +85,6 @@ class _MyAppState extends State<MyApp> {
               },
             )
           : IntroFlow(),
-    );
-  }
+    ),
+  );
 }

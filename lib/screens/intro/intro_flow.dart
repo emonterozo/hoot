@@ -1,11 +1,10 @@
 import 'package:hoot/core/database/app_database.dart';
+import 'package:hoot/screens/intro/onboarding_page.dart';
+import 'package:hoot/screens/intro/splash_welcome.dart';
 import 'package:hoot/screens/main/main_screen.dart';
 import 'package:hoot/widgets/smooth_route.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-
-import 'onboarding_page.dart';
-import 'splash_welcome.dart';
 
 class IntroFlow extends StatefulWidget {
   const IntroFlow({super.key});
@@ -29,8 +28,8 @@ class _IntroFlowState extends State<IntroFlow> {
       ? _pages.jumpToPage(page)
       : _pages.animateToPage(
           page,
-          duration: const Duration(milliseconds: 350),
-          curve: Curves.easeOut,
+          duration: const Duration(milliseconds: 500),
+          curve: Curves.easeInOutCubic,
         );
 
   Future<void> _finishOnboarding() async {
@@ -59,6 +58,8 @@ class _IntroFlowState extends State<IntroFlow> {
         backgroundColor: Colors.white,
         body: PageView(
           controller: _pages,
+          // Builds the next page early, so its art is ready before it fades in.
+          allowImplicitScrolling: true,
           physics: _welcomed ? null : const NeverScrollableScrollPhysics(),
           onPageChanged: (page) => setState(() => _page = page),
           children: [
@@ -88,6 +89,8 @@ class _IntroFlowState extends State<IntroFlow> {
   }
 }
 
+/// Holds its page still and fades it in over the previous one, so whatever the
+/// two pages share, such as the hero panel and button, does not appear to move.
 class _SmoothPage extends StatelessWidget {
   const _SmoothPage({required this.controller, required this.index, required this.child});
 
@@ -101,18 +104,22 @@ class _SmoothPage extends StatelessWidget {
 
     return AnimatedBuilder(
       animation: controller,
-      child: child,
+      child: RepaintBoundary(
+        child: ColoredBox(color: Colors.white, child: child),
+      ),
       builder: (context, child) {
         final page = controller.hasClients && controller.position.haveDimensions
             ? controller.page!
             : controller.initialPage.toDouble();
 
-        // 0 when the page is centred, 1 when it is fully off screen.
-        final distance = reduceMotion ? 0.0 : (index - page).abs().clamp(0.0, 1.0);
+        // Negative while this page is still to come, positive once it is passed.
+        final offset = reduceMotion ? 0.0 : (page - index).clamp(-1.0, 1.0);
 
-        return Opacity(
-          opacity: 1 - distance,
-          child: Transform.scale(scale: 1 - 0.06 * distance, child: child),
+        // Later pages paint on top. Only the top one fades: the page below stays
+        // opaque, so the white background never shows through.
+        return FractionalTranslation(
+          translation: Offset(offset, 0),
+          child: Opacity(opacity: offset < 0 ? 1 + offset : 1, child: child),
         );
       },
     );
