@@ -17,11 +17,21 @@ class UserSettingsDao extends DatabaseAccessor<AppDatabase> with _$UserSettingsD
 
   Future<void> setName(String name) => _save(UserSettingsCompanion(name: Value(name)));
 
-  Future<void> setOnboardingCompleted(bool value) =>
-      _save(UserSettingsCompanion(onboardingCompleted: Value(value)));
+  Future<void> completeOnboarding() {
+    return _save(
+      const UserSettingsCompanion(
+        onboardingCompleted: Value(true),
+        enableSound: Value(true),
+        enableChallenge: Value(true),
+      ),
+    );
+  }
 
-  Future<void> setEnableVibration(bool value) =>
-      _save(UserSettingsCompanion(enableVibration: Value(value)));
+  Future<void> setEnableSound(bool value) =>
+      _save(UserSettingsCompanion(enableSound: Value(value)));
+
+  Future<void> setEnableChallenge(bool value) =>
+      _save(UserSettingsCompanion(enableChallenge: Value(value)));
 
   Future<void> _save(UserSettingsCompanion changes) async {
     await into(userSettings).insertOnConflictUpdate(changes.copyWith(id: const Value(_rowId)));

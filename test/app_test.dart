@@ -70,7 +70,8 @@ void main() {
       id: 1,
       name: 'Hoot',
       onboardingCompleted: true,
-      enableVibration: false,
+      enableSound: true,
+      enableChallenge: true,
     );
     await tester.pumpWidget(
       Provider<AppDatabase>.value(

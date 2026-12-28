@@ -66,7 +66,7 @@ class _NavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: EdgeInsets.fromLTRB(12, 6, 12, max(MediaQuery.paddingOf(context).bottom - 2, 8)),
+    padding: EdgeInsets.fromLTRB(12, 8, 12, max(MediaQuery.paddingOf(context).bottom - 2, 8)),
     decoration: BoxDecoration(
       color: Brand.white,
       border: Border.all(color: Brand.purple100, width: 2),
@@ -85,25 +85,25 @@ class _NavBar extends StatelessWidget {
       selected: selected,
       child: InkResponse(
         onTap: () => onSelect(tab),
-        radius: 44,
+        radius: 35,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           spacing: 2,
           children: [
             AnimatedContainer(
               duration: const Duration(milliseconds: 200),
-              width: 60,
-              height: 32,
+              width: 68,
+              height: 38,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: selected ? Brand.purple500 : Brand.purple500.withValues(alpha: 0),
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(19),
               ),
-              child: Art.icon(tab.icon, color: selected ? Brand.white : Brand.purple900),
+              child: Art(tab.icon, width: 28, color: selected ? Brand.white : Brand.purple900),
             ),
             Text(
               tab.label,
-              style: HootText.labelSM.on(selected ? Brand.purple600 : Brand.purple900),
+              style: HootText.labelMD.on(selected ? Brand.purple600 : Brand.purple900),
             ),
           ],
         ),

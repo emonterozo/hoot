@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:hoot/core/database/app_database.dart';
 import 'package:hoot/core/services/alarm_scheduler.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +11,7 @@ Future<void> main() async {
   final database = AppDatabase();
   final scheduler = AlarmScheduler(database.alarmDao);
   await scheduler.init();
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
 
   runApp(
     MultiProvider(

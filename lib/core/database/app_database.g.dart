@@ -43,19 +43,36 @@ class $UserSettingsTable extends UserSettings with TableInfo<$UserSettingsTable,
     ),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _enableVibrationMeta = const VerificationMeta('enableVibration');
+  static const VerificationMeta _enableSoundMeta = const VerificationMeta('enableSound');
   @override
-  late final GeneratedColumn<bool> enableVibration = GeneratedColumn<bool>(
-    'enable_vibration',
+  late final GeneratedColumn<bool> enableSound = GeneratedColumn<bool>(
+    'enable_sound',
     aliasedName,
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("enable_vibration" IN (0, 1))'),
-    defaultValue: const Constant(false),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("enable_sound" IN (0, 1))'),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _enableChallengeMeta = const VerificationMeta('enableChallenge');
+  @override
+  late final GeneratedColumn<bool> enableChallenge = GeneratedColumn<bool>(
+    'enable_challenge',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("enable_challenge" IN (0, 1))'),
+    defaultValue: const Constant(true),
   );
   @override
-  List<GeneratedColumn> get $columns => [id, name, onboardingCompleted, enableVibration];
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    onboardingCompleted,
+    enableSound,
+    enableChallenge,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -83,10 +100,16 @@ class $UserSettingsTable extends UserSettings with TableInfo<$UserSettingsTable,
         ),
       );
     }
-    if (data.containsKey('enable_vibration')) {
+    if (data.containsKey('enable_sound')) {
       context.handle(
-        _enableVibrationMeta,
-        enableVibration.isAcceptableOrUnknown(data['enable_vibration']!, _enableVibrationMeta),
+        _enableSoundMeta,
+        enableSound.isAcceptableOrUnknown(data['enable_sound']!, _enableSoundMeta),
+      );
+    }
+    if (data.containsKey('enable_challenge')) {
+      context.handle(
+        _enableChallengeMeta,
+        enableChallenge.isAcceptableOrUnknown(data['enable_challenge']!, _enableChallengeMeta),
       );
     }
     return context;
@@ -104,9 +127,13 @@ class $UserSettingsTable extends UserSettings with TableInfo<$UserSettingsTable,
         DriftSqlType.bool,
         data['${effectivePrefix}onboarding_completed'],
       )!,
-      enableVibration: attachedDatabase.typeMapping.read(
+      enableSound: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
-        data['${effectivePrefix}enable_vibration'],
+        data['${effectivePrefix}enable_sound'],
+      )!,
+      enableChallenge: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}enable_challenge'],
       )!,
     );
   }
@@ -121,12 +148,14 @@ class UserSetting extends DataClass implements Insertable<UserSetting> {
   final int id;
   final String name;
   final bool onboardingCompleted;
-  final bool enableVibration;
+  final bool enableSound;
+  final bool enableChallenge;
   const UserSetting({
     required this.id,
     required this.name,
     required this.onboardingCompleted,
-    required this.enableVibration,
+    required this.enableSound,
+    required this.enableChallenge,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -134,7 +163,8 @@ class UserSetting extends DataClass implements Insertable<UserSetting> {
     map['id'] = Variable<int>(id);
     map['name'] = Variable<String>(name);
     map['onboarding_completed'] = Variable<bool>(onboardingCompleted);
-    map['enable_vibration'] = Variable<bool>(enableVibration);
+    map['enable_sound'] = Variable<bool>(enableSound);
+    map['enable_challenge'] = Variable<bool>(enableChallenge);
     return map;
   }
 
@@ -143,7 +173,8 @@ class UserSetting extends DataClass implements Insertable<UserSetting> {
       id: Value(id),
       name: Value(name),
       onboardingCompleted: Value(onboardingCompleted),
-      enableVibration: Value(enableVibration),
+      enableSound: Value(enableSound),
+      enableChallenge: Value(enableChallenge),
     );
   }
 
@@ -153,7 +184,8 @@ class UserSetting extends DataClass implements Insertable<UserSetting> {
       id: serializer.fromJson<int>(json['id']),
       name: serializer.fromJson<String>(json['name']),
       onboardingCompleted: serializer.fromJson<bool>(json['onboardingCompleted']),
-      enableVibration: serializer.fromJson<bool>(json['enableVibration']),
+      enableSound: serializer.fromJson<bool>(json['enableSound']),
+      enableChallenge: serializer.fromJson<bool>(json['enableChallenge']),
     );
   }
   @override
@@ -163,17 +195,24 @@ class UserSetting extends DataClass implements Insertable<UserSetting> {
       'id': serializer.toJson<int>(id),
       'name': serializer.toJson<String>(name),
       'onboardingCompleted': serializer.toJson<bool>(onboardingCompleted),
-      'enableVibration': serializer.toJson<bool>(enableVibration),
+      'enableSound': serializer.toJson<bool>(enableSound),
+      'enableChallenge': serializer.toJson<bool>(enableChallenge),
     };
   }
 
-  UserSetting copyWith({int? id, String? name, bool? onboardingCompleted, bool? enableVibration}) =>
-      UserSetting(
-        id: id ?? this.id,
-        name: name ?? this.name,
-        onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
-        enableVibration: enableVibration ?? this.enableVibration,
-      );
+  UserSetting copyWith({
+    int? id,
+    String? name,
+    bool? onboardingCompleted,
+    bool? enableSound,
+    bool? enableChallenge,
+  }) => UserSetting(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
+    enableSound: enableSound ?? this.enableSound,
+    enableChallenge: enableChallenge ?? this.enableChallenge,
+  );
   UserSetting copyWithCompanion(UserSettingsCompanion data) {
     return UserSetting(
       id: data.id.present ? data.id.value : this.id,
@@ -181,9 +220,10 @@ class UserSetting extends DataClass implements Insertable<UserSetting> {
       onboardingCompleted: data.onboardingCompleted.present
           ? data.onboardingCompleted.value
           : this.onboardingCompleted,
-      enableVibration: data.enableVibration.present
-          ? data.enableVibration.value
-          : this.enableVibration,
+      enableSound: data.enableSound.present ? data.enableSound.value : this.enableSound,
+      enableChallenge: data.enableChallenge.present
+          ? data.enableChallenge.value
+          : this.enableChallenge,
     );
   }
 
@@ -193,13 +233,14 @@ class UserSetting extends DataClass implements Insertable<UserSetting> {
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('onboardingCompleted: $onboardingCompleted, ')
-          ..write('enableVibration: $enableVibration')
+          ..write('enableSound: $enableSound, ')
+          ..write('enableChallenge: $enableChallenge')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, name, onboardingCompleted, enableVibration);
+  int get hashCode => Object.hash(id, name, onboardingCompleted, enableSound, enableChallenge);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -207,37 +248,43 @@ class UserSetting extends DataClass implements Insertable<UserSetting> {
           other.id == this.id &&
           other.name == this.name &&
           other.onboardingCompleted == this.onboardingCompleted &&
-          other.enableVibration == this.enableVibration);
+          other.enableSound == this.enableSound &&
+          other.enableChallenge == this.enableChallenge);
 }
 
 class UserSettingsCompanion extends UpdateCompanion<UserSetting> {
   final Value<int> id;
   final Value<String> name;
   final Value<bool> onboardingCompleted;
-  final Value<bool> enableVibration;
+  final Value<bool> enableSound;
+  final Value<bool> enableChallenge;
   const UserSettingsCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.onboardingCompleted = const Value.absent(),
-    this.enableVibration = const Value.absent(),
+    this.enableSound = const Value.absent(),
+    this.enableChallenge = const Value.absent(),
   });
   UserSettingsCompanion.insert({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.onboardingCompleted = const Value.absent(),
-    this.enableVibration = const Value.absent(),
+    this.enableSound = const Value.absent(),
+    this.enableChallenge = const Value.absent(),
   });
   static Insertable<UserSetting> custom({
     Expression<int>? id,
     Expression<String>? name,
     Expression<bool>? onboardingCompleted,
-    Expression<bool>? enableVibration,
+    Expression<bool>? enableSound,
+    Expression<bool>? enableChallenge,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (name != null) 'name': name,
       if (onboardingCompleted != null) 'onboarding_completed': onboardingCompleted,
-      if (enableVibration != null) 'enable_vibration': enableVibration,
+      if (enableSound != null) 'enable_sound': enableSound,
+      if (enableChallenge != null) 'enable_challenge': enableChallenge,
     });
   }
 
@@ -245,13 +292,15 @@ class UserSettingsCompanion extends UpdateCompanion<UserSetting> {
     Value<int>? id,
     Value<String>? name,
     Value<bool>? onboardingCompleted,
-    Value<bool>? enableVibration,
+    Value<bool>? enableSound,
+    Value<bool>? enableChallenge,
   }) {
     return UserSettingsCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
       onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
-      enableVibration: enableVibration ?? this.enableVibration,
+      enableSound: enableSound ?? this.enableSound,
+      enableChallenge: enableChallenge ?? this.enableChallenge,
     );
   }
 
@@ -267,8 +316,11 @@ class UserSettingsCompanion extends UpdateCompanion<UserSetting> {
     if (onboardingCompleted.present) {
       map['onboarding_completed'] = Variable<bool>(onboardingCompleted.value);
     }
-    if (enableVibration.present) {
-      map['enable_vibration'] = Variable<bool>(enableVibration.value);
+    if (enableSound.present) {
+      map['enable_sound'] = Variable<bool>(enableSound.value);
+    }
+    if (enableChallenge.present) {
+      map['enable_challenge'] = Variable<bool>(enableChallenge.value);
     }
     return map;
   }
@@ -279,7 +331,8 @@ class UserSettingsCompanion extends UpdateCompanion<UserSetting> {
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('onboardingCompleted: $onboardingCompleted, ')
-          ..write('enableVibration: $enableVibration')
+          ..write('enableSound: $enableSound, ')
+          ..write('enableChallenge: $enableChallenge')
           ..write(')'))
         .toString();
   }
@@ -1099,13 +1152,15 @@ typedef $$UserSettingsTableCreateCompanionBuilder = UserSettingsCompanion Functi
   Value<int> id,
   Value<String> name,
   Value<bool> onboardingCompleted,
-  Value<bool> enableVibration,
+  Value<bool> enableSound,
+  Value<bool> enableChallenge,
 });
 typedef $$UserSettingsTableUpdateCompanionBuilder = UserSettingsCompanion Function({
   Value<int> id,
   Value<String> name,
   Value<bool> onboardingCompleted,
-  Value<bool> enableVibration,
+  Value<bool> enableSound,
+  Value<bool> enableChallenge,
 });
 
 class $$UserSettingsTableFilterComposer extends Composer<_$AppDatabase, $UserSettingsTable> {
@@ -1127,8 +1182,11 @@ class $$UserSettingsTableFilterComposer extends Composer<_$AppDatabase, $UserSet
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<bool> get enableVibration => $composableBuilder(
-    column: $table.enableVibration,
+  ColumnFilters<bool> get enableSound =>
+      $composableBuilder(column: $table.enableSound, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get enableChallenge => $composableBuilder(
+    column: $table.enableChallenge,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -1152,8 +1210,11 @@ class $$UserSettingsTableOrderingComposer extends Composer<_$AppDatabase, $UserS
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<bool> get enableVibration => $composableBuilder(
-    column: $table.enableVibration,
+  ColumnOrderings<bool> get enableSound =>
+      $composableBuilder(column: $table.enableSound, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get enableChallenge => $composableBuilder(
+    column: $table.enableChallenge,
     builder: (column) => ColumnOrderings(column),
   );
 }
@@ -1174,8 +1235,11 @@ class $$UserSettingsTableAnnotationComposer extends Composer<_$AppDatabase, $Use
   GeneratedColumn<bool> get onboardingCompleted =>
       $composableBuilder(column: $table.onboardingCompleted, builder: (column) => column);
 
-  GeneratedColumn<bool> get enableVibration =>
-      $composableBuilder(column: $table.enableVibration, builder: (column) => column);
+  GeneratedColumn<bool> get enableSound =>
+      $composableBuilder(column: $table.enableSound, builder: (column) => column);
+
+  GeneratedColumn<bool> get enableChallenge =>
+      $composableBuilder(column: $table.enableChallenge, builder: (column) => column);
 }
 
 class $$UserSettingsTableTableManager
@@ -1207,24 +1271,28 @@ class $$UserSettingsTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<bool> onboardingCompleted = const Value.absent(),
-                Value<bool> enableVibration = const Value.absent(),
+                Value<bool> enableSound = const Value.absent(),
+                Value<bool> enableChallenge = const Value.absent(),
               }) => UserSettingsCompanion(
                 id: id,
                 name: name,
                 onboardingCompleted: onboardingCompleted,
-                enableVibration: enableVibration,
+                enableSound: enableSound,
+                enableChallenge: enableChallenge,
               ),
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<bool> onboardingCompleted = const Value.absent(),
-                Value<bool> enableVibration = const Value.absent(),
+                Value<bool> enableSound = const Value.absent(),
+                Value<bool> enableChallenge = const Value.absent(),
               }) => UserSettingsCompanion.insert(
                 id: id,
                 name: name,
                 onboardingCompleted: onboardingCompleted,
-                enableVibration: enableVibration,
+                enableSound: enableSound,
+                enableChallenge: enableChallenge,
               ),
           withReferenceMapper: (p0) => p0
               .map(

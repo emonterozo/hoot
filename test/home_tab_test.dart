@@ -141,7 +141,13 @@ Future<void> _pumpHomeTab(
     Provider<AppDatabase>.value(
       value: _TestAppDatabase(
         _TestUserSettingsDao(
-          UserSetting(id: 1, name: name, onboardingCompleted: true, enableVibration: false),
+          UserSetting(
+            id: 1,
+            name: name,
+            onboardingCompleted: true,
+            enableSound: true,
+            enableChallenge: true,
+          ),
         ),
         _TestHistoryDao(history ?? Stream.value([])),
       ),

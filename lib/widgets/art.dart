@@ -25,11 +25,18 @@ enum HootArt {
   iconHome('icon-home'),
   iconSettings('icon-settings'),
   iconSnooze('icon-snooze'),
+  iconUser('icon-user'),
+  iconEdit('icon-edit'),
+  iconSound('icon-sound'),
+  iconPrivacy('icon-privacy'),
+  iconAbout('icon-about'),
+  iconNext('icon-next'),
   challengeMath('challenge-math'),
   challengeScan('challenge-qr-scan'),
   challengeShakePhone('challenge-shake-phone'),
   challengeWalkSteps('challenge-walk-steps'),
-  emptyState('empty-state');
+  emptyState('empty-state'),
+  settingsNight('settings-night');
 
   const HootArt(this.file);
   final String file;

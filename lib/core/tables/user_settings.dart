@@ -7,7 +7,9 @@ class UserSettings extends Table {
 
   BoolColumn get onboardingCompleted => boolean().withDefault(const Constant(false))();
 
-  BoolColumn get enableVibration => boolean().withDefault(const Constant(false))();
+  BoolColumn get enableSound => boolean().withDefault(const Constant(true))();
+
+  BoolColumn get enableChallenge => boolean().withDefault(const Constant(true))();
 
   @override
   Set<Column> get primaryKey => {id};

@@ -35,7 +35,7 @@ class _IntroFlowState extends State<IntroFlow> {
   Future<void> _finishOnboarding() async {
     final database = context.read<AppDatabase>();
 
-    await database.userSettingsDao.setOnboardingCompleted(true);
+    await database.userSettingsDao.completeOnboarding();
 
     if (!mounted) return;
 
