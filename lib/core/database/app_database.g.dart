@@ -285,16 +285,757 @@ class UserSettingsCompanion extends UpdateCompanion<UserSetting> {
   }
 }
 
+class $AlarmTable extends Alarm with TableInfo<$AlarmTable, AlarmData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AlarmTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _scheduledAtMeta = const VerificationMeta('scheduledAt');
+  @override
+  late final GeneratedColumn<DateTime> scheduledAt = GeneratedColumn<DateTime>(
+    'scheduled_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _enableMeta = const VerificationMeta('enable');
+  @override
+  late final GeneratedColumn<bool> enable = GeneratedColumn<bool>(
+    'enable',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("enable" IN (0, 1))'),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _challengeIdMeta = const VerificationMeta('challengeId');
+  @override
+  late final GeneratedColumn<int> challengeId = GeneratedColumn<int>(
+    'challenge_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _challengeCountMeta = const VerificationMeta('challengeCount');
+  @override
+  late final GeneratedColumn<int> challengeCount = GeneratedColumn<int>(
+    'challenge_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<List<String>, String> repeatDays =
+      GeneratedColumn<String>(
+        'repeat_days',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('[]'),
+      ).withConverter<List<String>>($AlarmTable.$converterrepeatDays);
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    scheduledAt,
+    enable,
+    challengeId,
+    challengeCount,
+    repeatDays,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'alarm';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AlarmData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(_nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+    }
+    if (data.containsKey('scheduled_at')) {
+      context.handle(
+        _scheduledAtMeta,
+        scheduledAt.isAcceptableOrUnknown(data['scheduled_at']!, _scheduledAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_scheduledAtMeta);
+    }
+    if (data.containsKey('enable')) {
+      context.handle(_enableMeta, enable.isAcceptableOrUnknown(data['enable']!, _enableMeta));
+    }
+    if (data.containsKey('challenge_id')) {
+      context.handle(
+        _challengeIdMeta,
+        challengeId.isAcceptableOrUnknown(data['challenge_id']!, _challengeIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_challengeIdMeta);
+    }
+    if (data.containsKey('challenge_count')) {
+      context.handle(
+        _challengeCountMeta,
+        challengeCount.isAcceptableOrUnknown(data['challenge_count']!, _challengeCountMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AlarmData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AlarmData(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      scheduledAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}scheduled_at'],
+      )!,
+      enable: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}enable'],
+      )!,
+      challengeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}challenge_id'],
+      )!,
+      challengeCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}challenge_count'],
+      )!,
+      repeatDays: $AlarmTable.$converterrepeatDays.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}repeat_days'],
+        )!,
+      ),
+    );
+  }
+
+  @override
+  $AlarmTable createAlias(String alias) {
+    return $AlarmTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<List<String>, String> $converterrepeatDays = const StringListConverter();
+}
+
+class AlarmData extends DataClass implements Insertable<AlarmData> {
+  final int id;
+  final String name;
+  final DateTime scheduledAt;
+  final bool enable;
+  final int challengeId;
+  final int challengeCount;
+  final List<String> repeatDays;
+  const AlarmData({
+    required this.id,
+    required this.name,
+    required this.scheduledAt,
+    required this.enable,
+    required this.challengeId,
+    required this.challengeCount,
+    required this.repeatDays,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    map['scheduled_at'] = Variable<DateTime>(scheduledAt);
+    map['enable'] = Variable<bool>(enable);
+    map['challenge_id'] = Variable<int>(challengeId);
+    map['challenge_count'] = Variable<int>(challengeCount);
+    {
+      map['repeat_days'] = Variable<String>($AlarmTable.$converterrepeatDays.toSql(repeatDays));
+    }
+    return map;
+  }
+
+  AlarmCompanion toCompanion(bool nullToAbsent) {
+    return AlarmCompanion(
+      id: Value(id),
+      name: Value(name),
+      scheduledAt: Value(scheduledAt),
+      enable: Value(enable),
+      challengeId: Value(challengeId),
+      challengeCount: Value(challengeCount),
+      repeatDays: Value(repeatDays),
+    );
+  }
+
+  factory AlarmData.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AlarmData(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      scheduledAt: serializer.fromJson<DateTime>(json['scheduledAt']),
+      enable: serializer.fromJson<bool>(json['enable']),
+      challengeId: serializer.fromJson<int>(json['challengeId']),
+      challengeCount: serializer.fromJson<int>(json['challengeCount']),
+      repeatDays: serializer.fromJson<List<String>>(json['repeatDays']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'scheduledAt': serializer.toJson<DateTime>(scheduledAt),
+      'enable': serializer.toJson<bool>(enable),
+      'challengeId': serializer.toJson<int>(challengeId),
+      'challengeCount': serializer.toJson<int>(challengeCount),
+      'repeatDays': serializer.toJson<List<String>>(repeatDays),
+    };
+  }
+
+  AlarmData copyWith({
+    int? id,
+    String? name,
+    DateTime? scheduledAt,
+    bool? enable,
+    int? challengeId,
+    int? challengeCount,
+    List<String>? repeatDays,
+  }) => AlarmData(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    scheduledAt: scheduledAt ?? this.scheduledAt,
+    enable: enable ?? this.enable,
+    challengeId: challengeId ?? this.challengeId,
+    challengeCount: challengeCount ?? this.challengeCount,
+    repeatDays: repeatDays ?? this.repeatDays,
+  );
+  AlarmData copyWithCompanion(AlarmCompanion data) {
+    return AlarmData(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      scheduledAt: data.scheduledAt.present ? data.scheduledAt.value : this.scheduledAt,
+      enable: data.enable.present ? data.enable.value : this.enable,
+      challengeId: data.challengeId.present ? data.challengeId.value : this.challengeId,
+      challengeCount: data.challengeCount.present ? data.challengeCount.value : this.challengeCount,
+      repeatDays: data.repeatDays.present ? data.repeatDays.value : this.repeatDays,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AlarmData(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('scheduledAt: $scheduledAt, ')
+          ..write('enable: $enable, ')
+          ..write('challengeId: $challengeId, ')
+          ..write('challengeCount: $challengeCount, ')
+          ..write('repeatDays: $repeatDays')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, name, scheduledAt, enable, challengeId, challengeCount, repeatDays);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AlarmData &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.scheduledAt == this.scheduledAt &&
+          other.enable == this.enable &&
+          other.challengeId == this.challengeId &&
+          other.challengeCount == this.challengeCount &&
+          other.repeatDays == this.repeatDays);
+}
+
+class AlarmCompanion extends UpdateCompanion<AlarmData> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<DateTime> scheduledAt;
+  final Value<bool> enable;
+  final Value<int> challengeId;
+  final Value<int> challengeCount;
+  final Value<List<String>> repeatDays;
+  const AlarmCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.scheduledAt = const Value.absent(),
+    this.enable = const Value.absent(),
+    this.challengeId = const Value.absent(),
+    this.challengeCount = const Value.absent(),
+    this.repeatDays = const Value.absent(),
+  });
+  AlarmCompanion.insert({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    required DateTime scheduledAt,
+    this.enable = const Value.absent(),
+    required int challengeId,
+    this.challengeCount = const Value.absent(),
+    this.repeatDays = const Value.absent(),
+  }) : scheduledAt = Value(scheduledAt),
+       challengeId = Value(challengeId);
+  static Insertable<AlarmData> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<DateTime>? scheduledAt,
+    Expression<bool>? enable,
+    Expression<int>? challengeId,
+    Expression<int>? challengeCount,
+    Expression<String>? repeatDays,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (scheduledAt != null) 'scheduled_at': scheduledAt,
+      if (enable != null) 'enable': enable,
+      if (challengeId != null) 'challenge_id': challengeId,
+      if (challengeCount != null) 'challenge_count': challengeCount,
+      if (repeatDays != null) 'repeat_days': repeatDays,
+    });
+  }
+
+  AlarmCompanion copyWith({
+    Value<int>? id,
+    Value<String>? name,
+    Value<DateTime>? scheduledAt,
+    Value<bool>? enable,
+    Value<int>? challengeId,
+    Value<int>? challengeCount,
+    Value<List<String>>? repeatDays,
+  }) {
+    return AlarmCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      scheduledAt: scheduledAt ?? this.scheduledAt,
+      enable: enable ?? this.enable,
+      challengeId: challengeId ?? this.challengeId,
+      challengeCount: challengeCount ?? this.challengeCount,
+      repeatDays: repeatDays ?? this.repeatDays,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (scheduledAt.present) {
+      map['scheduled_at'] = Variable<DateTime>(scheduledAt.value);
+    }
+    if (enable.present) {
+      map['enable'] = Variable<bool>(enable.value);
+    }
+    if (challengeId.present) {
+      map['challenge_id'] = Variable<int>(challengeId.value);
+    }
+    if (challengeCount.present) {
+      map['challenge_count'] = Variable<int>(challengeCount.value);
+    }
+    if (repeatDays.present) {
+      map['repeat_days'] = Variable<String>(
+        $AlarmTable.$converterrepeatDays.toSql(repeatDays.value),
+      );
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AlarmCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('scheduledAt: $scheduledAt, ')
+          ..write('enable: $enable, ')
+          ..write('challengeId: $challengeId, ')
+          ..write('challengeCount: $challengeCount, ')
+          ..write('repeatDays: $repeatDays')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $HistoryTable extends History with TableInfo<$HistoryTable, HistoryData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $HistoryTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _scheduledAtMeta = const VerificationMeta('scheduledAt');
+  @override
+  late final GeneratedColumn<DateTime> scheduledAt = GeneratedColumn<DateTime>(
+    'scheduled_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _completedAtMeta = const VerificationMeta('completedAt');
+  @override
+  late final GeneratedColumn<DateTime> completedAt = GeneratedColumn<DateTime>(
+    'completed_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _challengeIdMeta = const VerificationMeta('challengeId');
+  @override
+  late final GeneratedColumn<int> challengeId = GeneratedColumn<int>(
+    'challenge_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _challengeCountMeta = const VerificationMeta('challengeCount');
+  @override
+  late final GeneratedColumn<int> challengeCount = GeneratedColumn<int>(
+    'challenge_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, scheduledAt, completedAt, challengeId, challengeCount];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'history';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<HistoryData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('scheduled_at')) {
+      context.handle(
+        _scheduledAtMeta,
+        scheduledAt.isAcceptableOrUnknown(data['scheduled_at']!, _scheduledAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_scheduledAtMeta);
+    }
+    if (data.containsKey('completed_at')) {
+      context.handle(
+        _completedAtMeta,
+        completedAt.isAcceptableOrUnknown(data['completed_at']!, _completedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_completedAtMeta);
+    }
+    if (data.containsKey('challenge_id')) {
+      context.handle(
+        _challengeIdMeta,
+        challengeId.isAcceptableOrUnknown(data['challenge_id']!, _challengeIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_challengeIdMeta);
+    }
+    if (data.containsKey('challenge_count')) {
+      context.handle(
+        _challengeCountMeta,
+        challengeCount.isAcceptableOrUnknown(data['challenge_count']!, _challengeCountMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  HistoryData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return HistoryData(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      scheduledAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}scheduled_at'],
+      )!,
+      completedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}completed_at'],
+      )!,
+      challengeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}challenge_id'],
+      )!,
+      challengeCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}challenge_count'],
+      )!,
+    );
+  }
+
+  @override
+  $HistoryTable createAlias(String alias) {
+    return $HistoryTable(attachedDatabase, alias);
+  }
+}
+
+class HistoryData extends DataClass implements Insertable<HistoryData> {
+  final int id;
+  final DateTime scheduledAt;
+  final DateTime completedAt;
+  final int challengeId;
+  final int challengeCount;
+  const HistoryData({
+    required this.id,
+    required this.scheduledAt,
+    required this.completedAt,
+    required this.challengeId,
+    required this.challengeCount,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['scheduled_at'] = Variable<DateTime>(scheduledAt);
+    map['completed_at'] = Variable<DateTime>(completedAt);
+    map['challenge_id'] = Variable<int>(challengeId);
+    map['challenge_count'] = Variable<int>(challengeCount);
+    return map;
+  }
+
+  HistoryCompanion toCompanion(bool nullToAbsent) {
+    return HistoryCompanion(
+      id: Value(id),
+      scheduledAt: Value(scheduledAt),
+      completedAt: Value(completedAt),
+      challengeId: Value(challengeId),
+      challengeCount: Value(challengeCount),
+    );
+  }
+
+  factory HistoryData.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return HistoryData(
+      id: serializer.fromJson<int>(json['id']),
+      scheduledAt: serializer.fromJson<DateTime>(json['scheduledAt']),
+      completedAt: serializer.fromJson<DateTime>(json['completedAt']),
+      challengeId: serializer.fromJson<int>(json['challengeId']),
+      challengeCount: serializer.fromJson<int>(json['challengeCount']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'scheduledAt': serializer.toJson<DateTime>(scheduledAt),
+      'completedAt': serializer.toJson<DateTime>(completedAt),
+      'challengeId': serializer.toJson<int>(challengeId),
+      'challengeCount': serializer.toJson<int>(challengeCount),
+    };
+  }
+
+  HistoryData copyWith({
+    int? id,
+    DateTime? scheduledAt,
+    DateTime? completedAt,
+    int? challengeId,
+    int? challengeCount,
+  }) => HistoryData(
+    id: id ?? this.id,
+    scheduledAt: scheduledAt ?? this.scheduledAt,
+    completedAt: completedAt ?? this.completedAt,
+    challengeId: challengeId ?? this.challengeId,
+    challengeCount: challengeCount ?? this.challengeCount,
+  );
+  HistoryData copyWithCompanion(HistoryCompanion data) {
+    return HistoryData(
+      id: data.id.present ? data.id.value : this.id,
+      scheduledAt: data.scheduledAt.present ? data.scheduledAt.value : this.scheduledAt,
+      completedAt: data.completedAt.present ? data.completedAt.value : this.completedAt,
+      challengeId: data.challengeId.present ? data.challengeId.value : this.challengeId,
+      challengeCount: data.challengeCount.present ? data.challengeCount.value : this.challengeCount,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HistoryData(')
+          ..write('id: $id, ')
+          ..write('scheduledAt: $scheduledAt, ')
+          ..write('completedAt: $completedAt, ')
+          ..write('challengeId: $challengeId, ')
+          ..write('challengeCount: $challengeCount')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, scheduledAt, completedAt, challengeId, challengeCount);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is HistoryData &&
+          other.id == this.id &&
+          other.scheduledAt == this.scheduledAt &&
+          other.completedAt == this.completedAt &&
+          other.challengeId == this.challengeId &&
+          other.challengeCount == this.challengeCount);
+}
+
+class HistoryCompanion extends UpdateCompanion<HistoryData> {
+  final Value<int> id;
+  final Value<DateTime> scheduledAt;
+  final Value<DateTime> completedAt;
+  final Value<int> challengeId;
+  final Value<int> challengeCount;
+  const HistoryCompanion({
+    this.id = const Value.absent(),
+    this.scheduledAt = const Value.absent(),
+    this.completedAt = const Value.absent(),
+    this.challengeId = const Value.absent(),
+    this.challengeCount = const Value.absent(),
+  });
+  HistoryCompanion.insert({
+    this.id = const Value.absent(),
+    required DateTime scheduledAt,
+    required DateTime completedAt,
+    required int challengeId,
+    this.challengeCount = const Value.absent(),
+  }) : scheduledAt = Value(scheduledAt),
+       completedAt = Value(completedAt),
+       challengeId = Value(challengeId);
+  static Insertable<HistoryData> custom({
+    Expression<int>? id,
+    Expression<DateTime>? scheduledAt,
+    Expression<DateTime>? completedAt,
+    Expression<int>? challengeId,
+    Expression<int>? challengeCount,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (scheduledAt != null) 'scheduled_at': scheduledAt,
+      if (completedAt != null) 'completed_at': completedAt,
+      if (challengeId != null) 'challenge_id': challengeId,
+      if (challengeCount != null) 'challenge_count': challengeCount,
+    });
+  }
+
+  HistoryCompanion copyWith({
+    Value<int>? id,
+    Value<DateTime>? scheduledAt,
+    Value<DateTime>? completedAt,
+    Value<int>? challengeId,
+    Value<int>? challengeCount,
+  }) {
+    return HistoryCompanion(
+      id: id ?? this.id,
+      scheduledAt: scheduledAt ?? this.scheduledAt,
+      completedAt: completedAt ?? this.completedAt,
+      challengeId: challengeId ?? this.challengeId,
+      challengeCount: challengeCount ?? this.challengeCount,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (scheduledAt.present) {
+      map['scheduled_at'] = Variable<DateTime>(scheduledAt.value);
+    }
+    if (completedAt.present) {
+      map['completed_at'] = Variable<DateTime>(completedAt.value);
+    }
+    if (challengeId.present) {
+      map['challenge_id'] = Variable<int>(challengeId.value);
+    }
+    if (challengeCount.present) {
+      map['challenge_count'] = Variable<int>(challengeCount.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HistoryCompanion(')
+          ..write('id: $id, ')
+          ..write('scheduledAt: $scheduledAt, ')
+          ..write('completedAt: $completedAt, ')
+          ..write('challengeId: $challengeId, ')
+          ..write('challengeCount: $challengeCount')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $UserSettingsTable userSettings = $UserSettingsTable(this);
+  late final $AlarmTable alarm = $AlarmTable(this);
+  late final $HistoryTable history = $HistoryTable(this);
   late final UserSettingsDao userSettingsDao = UserSettingsDao(this as AppDatabase);
+  late final AlarmDao alarmDao = AlarmDao(this as AppDatabase);
+  late final HistoryDao historyDao = HistoryDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
-  List<DatabaseSchemaEntity> get allSchemaEntities => [userSettings];
+  List<DatabaseSchemaEntity> get allSchemaEntities => [userSettings, alarm, history];
 }
 
 typedef $$UserSettingsTableCreateCompanionBuilder = UserSettingsCompanion Function({
@@ -455,10 +1196,378 @@ typedef $$UserSettingsTableProcessedTableManager =
       UserSetting,
       PrefetchHooks Function()
     >;
+typedef $$AlarmTableCreateCompanionBuilder = AlarmCompanion Function({
+  Value<int> id,
+  Value<String> name,
+  required DateTime scheduledAt,
+  Value<bool> enable,
+  required int challengeId,
+  Value<int> challengeCount,
+  Value<List<String>> repeatDays,
+});
+typedef $$AlarmTableUpdateCompanionBuilder = AlarmCompanion Function({
+  Value<int> id,
+  Value<String> name,
+  Value<DateTime> scheduledAt,
+  Value<bool> enable,
+  Value<int> challengeId,
+  Value<int> challengeCount,
+  Value<List<String>> repeatDays,
+});
+
+class $$AlarmTableFilterComposer extends Composer<_$AppDatabase, $AlarmTable> {
+  $$AlarmTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get scheduledAt =>
+      $composableBuilder(column: $table.scheduledAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get enable =>
+      $composableBuilder(column: $table.enable, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get challengeId =>
+      $composableBuilder(column: $table.challengeId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get challengeCount =>
+      $composableBuilder(column: $table.challengeCount, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<List<String>, List<String>, String> get repeatDays =>
+      $composableBuilder(
+        column: $table.repeatDays,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+}
+
+class $$AlarmTableOrderingComposer extends Composer<_$AppDatabase, $AlarmTable> {
+  $$AlarmTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get scheduledAt =>
+      $composableBuilder(column: $table.scheduledAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get enable =>
+      $composableBuilder(column: $table.enable, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get challengeId =>
+      $composableBuilder(column: $table.challengeId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get challengeCount => $composableBuilder(
+    column: $table.challengeCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get repeatDays =>
+      $composableBuilder(column: $table.repeatDays, builder: (column) => ColumnOrderings(column));
+}
+
+class $$AlarmTableAnnotationComposer extends Composer<_$AppDatabase, $AlarmTable> {
+  $$AlarmTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get scheduledAt =>
+      $composableBuilder(column: $table.scheduledAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get enable =>
+      $composableBuilder(column: $table.enable, builder: (column) => column);
+
+  GeneratedColumn<int> get challengeId =>
+      $composableBuilder(column: $table.challengeId, builder: (column) => column);
+
+  GeneratedColumn<int> get challengeCount =>
+      $composableBuilder(column: $table.challengeCount, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<List<String>, String> get repeatDays =>
+      $composableBuilder(column: $table.repeatDays, builder: (column) => column);
+}
+
+class $$AlarmTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AlarmTable,
+          AlarmData,
+          $$AlarmTableFilterComposer,
+          $$AlarmTableOrderingComposer,
+          $$AlarmTableAnnotationComposer,
+          $$AlarmTableCreateCompanionBuilder,
+          $$AlarmTableUpdateCompanionBuilder,
+          (AlarmData, BaseReferences<_$AppDatabase, $AlarmTable, AlarmData>),
+          AlarmData,
+          PrefetchHooks Function()
+        > {
+  $$AlarmTableTableManager(_$AppDatabase db, $AlarmTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$AlarmTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$AlarmTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$AlarmTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<DateTime> scheduledAt = const Value.absent(),
+                Value<bool> enable = const Value.absent(),
+                Value<int> challengeId = const Value.absent(),
+                Value<int> challengeCount = const Value.absent(),
+                Value<List<String>> repeatDays = const Value.absent(),
+              }) => AlarmCompanion(
+                id: id,
+                name: name,
+                scheduledAt: scheduledAt,
+                enable: enable,
+                challengeId: challengeId,
+                challengeCount: challengeCount,
+                repeatDays: repeatDays,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                required DateTime scheduledAt,
+                Value<bool> enable = const Value.absent(),
+                required int challengeId,
+                Value<int> challengeCount = const Value.absent(),
+                Value<List<String>> repeatDays = const Value.absent(),
+              }) => AlarmCompanion.insert(
+                id: id,
+                name: name,
+                scheduledAt: scheduledAt,
+                enable: enable,
+                challengeId: challengeId,
+                challengeCount: challengeCount,
+                repeatDays: repeatDays,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AlarmTable, AlarmData>(table),
+                  BaseReferences<_$AppDatabase, $AlarmTable, AlarmData>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$AlarmTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AlarmTable,
+      AlarmData,
+      $$AlarmTableFilterComposer,
+      $$AlarmTableOrderingComposer,
+      $$AlarmTableAnnotationComposer,
+      $$AlarmTableCreateCompanionBuilder,
+      $$AlarmTableUpdateCompanionBuilder,
+      (AlarmData, BaseReferences<_$AppDatabase, $AlarmTable, AlarmData>),
+      AlarmData,
+      PrefetchHooks Function()
+    >;
+typedef $$HistoryTableCreateCompanionBuilder = HistoryCompanion Function({
+  Value<int> id,
+  required DateTime scheduledAt,
+  required DateTime completedAt,
+  required int challengeId,
+  Value<int> challengeCount,
+});
+typedef $$HistoryTableUpdateCompanionBuilder = HistoryCompanion Function({
+  Value<int> id,
+  Value<DateTime> scheduledAt,
+  Value<DateTime> completedAt,
+  Value<int> challengeId,
+  Value<int> challengeCount,
+});
+
+class $$HistoryTableFilterComposer extends Composer<_$AppDatabase, $HistoryTable> {
+  $$HistoryTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get scheduledAt =>
+      $composableBuilder(column: $table.scheduledAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get completedAt =>
+      $composableBuilder(column: $table.completedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get challengeId =>
+      $composableBuilder(column: $table.challengeId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get challengeCount =>
+      $composableBuilder(column: $table.challengeCount, builder: (column) => ColumnFilters(column));
+}
+
+class $$HistoryTableOrderingComposer extends Composer<_$AppDatabase, $HistoryTable> {
+  $$HistoryTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get scheduledAt =>
+      $composableBuilder(column: $table.scheduledAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get completedAt =>
+      $composableBuilder(column: $table.completedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get challengeId =>
+      $composableBuilder(column: $table.challengeId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get challengeCount => $composableBuilder(
+    column: $table.challengeCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$HistoryTableAnnotationComposer extends Composer<_$AppDatabase, $HistoryTable> {
+  $$HistoryTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get scheduledAt =>
+      $composableBuilder(column: $table.scheduledAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get completedAt =>
+      $composableBuilder(column: $table.completedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get challengeId =>
+      $composableBuilder(column: $table.challengeId, builder: (column) => column);
+
+  GeneratedColumn<int> get challengeCount =>
+      $composableBuilder(column: $table.challengeCount, builder: (column) => column);
+}
+
+class $$HistoryTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $HistoryTable,
+          HistoryData,
+          $$HistoryTableFilterComposer,
+          $$HistoryTableOrderingComposer,
+          $$HistoryTableAnnotationComposer,
+          $$HistoryTableCreateCompanionBuilder,
+          $$HistoryTableUpdateCompanionBuilder,
+          (HistoryData, BaseReferences<_$AppDatabase, $HistoryTable, HistoryData>),
+          HistoryData,
+          PrefetchHooks Function()
+        > {
+  $$HistoryTableTableManager(_$AppDatabase db, $HistoryTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$HistoryTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$HistoryTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$HistoryTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<DateTime> scheduledAt = const Value.absent(),
+                Value<DateTime> completedAt = const Value.absent(),
+                Value<int> challengeId = const Value.absent(),
+                Value<int> challengeCount = const Value.absent(),
+              }) => HistoryCompanion(
+                id: id,
+                scheduledAt: scheduledAt,
+                completedAt: completedAt,
+                challengeId: challengeId,
+                challengeCount: challengeCount,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required DateTime scheduledAt,
+                required DateTime completedAt,
+                required int challengeId,
+                Value<int> challengeCount = const Value.absent(),
+              }) => HistoryCompanion.insert(
+                id: id,
+                scheduledAt: scheduledAt,
+                completedAt: completedAt,
+                challengeId: challengeId,
+                challengeCount: challengeCount,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$HistoryTable, HistoryData>(table),
+                  BaseReferences<_$AppDatabase, $HistoryTable, HistoryData>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$HistoryTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $HistoryTable,
+      HistoryData,
+      $$HistoryTableFilterComposer,
+      $$HistoryTableOrderingComposer,
+      $$HistoryTableAnnotationComposer,
+      $$HistoryTableCreateCompanionBuilder,
+      $$HistoryTableUpdateCompanionBuilder,
+      (HistoryData, BaseReferences<_$AppDatabase, $HistoryTable, HistoryData>),
+      HistoryData,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
   $AppDatabaseManager(this._db);
   $$UserSettingsTableTableManager get userSettings =>
       $$UserSettingsTableTableManager(_db, _db.userSettings);
+  $$AlarmTableTableManager get alarm => $$AlarmTableTableManager(_db, _db.alarm);
+  $$HistoryTableTableManager get history => $$HistoryTableTableManager(_db, _db.history);
 }

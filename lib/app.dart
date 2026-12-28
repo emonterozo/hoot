@@ -1,5 +1,6 @@
 import 'package:hoot/core/database/app_database.dart';
 import 'package:hoot/screens/intro_flow.dart';
+import 'package:hoot/screens/main/main_screen.dart';
 import 'package:hoot/screens/splash_welcome.dart';
 import 'package:hoot/theme/brand.dart';
 import 'package:hoot/theme/type.dart';
@@ -72,7 +73,7 @@ class _MyAppState extends State<MyApp> {
                     Navigator.of(context).pushReplacement(
                       SmoothRoute(
                         reduceMotion: MediaQuery.disableAnimationsOf(context),
-                        builder: (_) => const HomeScreen(),
+                        builder: (_) => const MainScreen(),
                       ),
                     );
                   },
@@ -80,22 +81,6 @@ class _MyAppState extends State<MyApp> {
               },
             )
           : IntroFlow(),
-    );
-  }
-}
-
-class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(children: [Text('Hello')]),
-        ),
-      ),
     );
   }
 }

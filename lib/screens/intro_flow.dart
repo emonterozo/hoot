@@ -1,5 +1,5 @@
-import 'package:hoot/app.dart';
 import 'package:hoot/core/database/app_database.dart';
+import 'package:hoot/screens/main/main_screen.dart';
 import 'package:hoot/widgets/smooth_route.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -43,7 +43,7 @@ class _IntroFlowState extends State<IntroFlow> {
     Navigator.of(context).pushReplacement(
       SmoothRoute(
         reduceMotion: MediaQuery.disableAnimationsOf(context),
-        builder: (_) => const HomeScreen(),
+        builder: (_) => const MainScreen(),
       ),
     );
   }

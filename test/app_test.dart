@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hoot/app.dart';
+import 'package:hoot/core/daos/history_dao.dart';
 import 'package:hoot/core/daos/user_settings_dao.dart';
 import 'package:hoot/core/database/app_database.dart';
 import 'package:hoot/screens/intro_flow.dart';
+import 'package:hoot/screens/main/home_tab.dart';
 import 'package:hoot/screens/splash_welcome.dart';
 import 'package:provider/provider.dart';
 
@@ -23,7 +25,7 @@ void main() {
   testWidgets('shows the home screen after a completed onboarding splash', (tester) async {
     final settings = UserSetting(
       id: 1,
-      name: '',
+      name: 'Hoot',
       onboardingCompleted: true,
       enableVibration: false,
     );
@@ -39,8 +41,9 @@ void main() {
 
     await tester.pumpAndSettle();
 
-    expect(find.byType(HomeScreen), findsOneWidget);
-    expect(find.text('Hello'), findsOneWidget);
+    expect(find.byType(HomeTab), findsOneWidget);
+    expect(find.textContaining(RegExp('^Good (morning|afternoon|evening),')), findsOneWidget);
+    expect(find.text('Hoot!'), findsOneWidget);
   });
 }
 
@@ -49,6 +52,9 @@ class _TestAppDatabase extends Fake implements AppDatabase {
 
   @override
   final UserSettingsDao userSettingsDao;
+
+  @override
+  final HistoryDao historyDao = _TestHistoryDao();
 }
 
 class _TestUserSettingsDao extends Fake implements UserSettingsDao {
@@ -58,4 +64,12 @@ class _TestUserSettingsDao extends Fake implements UserSettingsDao {
 
   @override
   Future<UserSetting?> getSettings() async => settings;
+
+  @override
+  Stream<UserSetting?> watchSettings() => Stream.value(settings);
+}
+
+class _TestHistoryDao extends Fake implements HistoryDao {
+  @override
+  Stream<List<HistoryData>> watchHistory() => Stream.value([]);
 }

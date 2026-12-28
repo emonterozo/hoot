@@ -23,7 +23,6 @@ class UserSettingsDao extends DatabaseAccessor<AppDatabase> with _$UserSettingsD
   Future<void> setEnableVibration(bool value) =>
       _save(UserSettingsCompanion(enableVibration: Value(value)));
 
-  // Creates the row on first save, then updates only the given columns.
   Future<void> _save(UserSettingsCompanion changes) async {
     await into(userSettings).insertOnConflictUpdate(changes.copyWith(id: const Value(_rowId)));
   }
