@@ -9,7 +9,7 @@ import 'app.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final database = AppDatabase();
-  final scheduler = AlarmScheduler(database.alarmDao);
+  final scheduler = AlarmScheduler(database.alarmDao, database.userSettingsDao);
   await scheduler.init();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
 

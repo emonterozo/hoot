@@ -1,14 +1,18 @@
 import 'package:alarm/alarm.dart' as phone;
 import 'package:flutter/foundation.dart';
 import 'package:hoot/core/daos/alarm_dao.dart';
+import 'package:hoot/core/daos/user_settings_dao.dart';
 import 'package:hoot/core/database/app_database.dart';
 import 'package:hoot/theme/brand.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 class AlarmScheduler {
-  AlarmScheduler(this._dao);
+  AlarmScheduler(this._dao, this._userSettingsDao);
 
   final AlarmDao _dao;
+  final UserSettingsDao _userSettingsDao;
+
+  static const _hootSound = 'assets/audio/hoot-ringtone.mp3';
 
   // An alarm this close to now may be ringing or snoozed.
   static const _inProgress = Duration(minutes: 30);
@@ -26,6 +30,23 @@ class AlarmScheduler {
       'Open HOOT again so it can wake you up.',
     );
     await syncAll();
+    await updateSound();
+  }
+
+  Future<void> updateSound() => _inOrder(() async {
+    final sound = await _sound();
+    for (final set in await phone.Alarm.getAlarms()) {
+      if (set.assetAudioPath == sound) continue;
+      if (await phone.Alarm.isRinging(set.id)) continue;
+      final alarm = await _dao.getAlarm(alarmIdOf(set.id));
+      if (alarm == null) continue;
+      await _schedule(alarm, set.id % 10, at: set.dateTime);
+    }
+  });
+
+  Future<String?> _sound() async {
+    final settings = await _userSettingsDao.getSettings();
+    return settings?.enableSound ?? true ? _hootSound : null;
   }
 
   // Call after an alarm is beaten. An alarm without repeat days is switched
@@ -94,20 +115,23 @@ class AlarmScheduler {
 
   static int _phoneId(int alarmId, int day) => alarmId * 10 + day;
 
-  Future<bool> _schedule(AlarmData alarm, int day) async {
+  Future<bool> _schedule(AlarmData alarm, int day, {DateTime? at}) async {
+    final sound = await _sound();
     try {
-      return await phone.Alarm.set(alarmSettings: _settings(alarm, day));
+      return await phone.Alarm.set(
+        alarmSettings: _settings(alarm, day, sound).copyWith(dateTime: at),
+      );
     } on Exception catch (error) {
       debugPrint('Could not schedule alarm ${alarm.id}: $error');
       return false;
     }
   }
 
-  phone.AlarmSettings _settings(AlarmData alarm, int day) => phone.AlarmSettings(
+  phone.AlarmSettings _settings(AlarmData alarm, int day, String? sound) => phone.AlarmSettings(
     id: _phoneId(alarm.id, day),
     dateTime: nextRingOn(day, alarm.timeOfDay, DateTime.now()),
     // Null plays the phone's own alarm sound.
-    assetAudioPath: null,
+    assetAudioPath: sound,
     loopAudio: true,
     vibrate: true,
     allowSameSecondScheduling: true,

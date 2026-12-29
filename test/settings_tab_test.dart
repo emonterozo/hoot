@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hoot/core/daos/user_settings_dao.dart';
 import 'package:hoot/core/database/app_database.dart';
+import 'package:hoot/core/services/alarm_scheduler.dart';
 import 'package:hoot/screens/main/settings_tab.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -43,12 +44,15 @@ void main() {
 
   testWidgets('saves the hoot sound when its switch is tapped', (tester) async {
     final dao = _TestUserSettingsDao();
-    await _pumpSettingsTab(tester, dao);
+    final scheduler = _TestAlarmScheduler(dao);
+    await _pumpSettingsTab(tester, dao, scheduler: scheduler);
 
     await tester.tap(_switchOf(_sound));
     await tester.pumpAndSettle();
 
     expect(dao.savedSounds, [false]);
+    // The alarms update only after the setting is saved.
+    expect(scheduler.savedBeforeUpdate, [1]);
     expect(dao.savedChallenges, isEmpty);
     expect(_isOn(tester, _sound), isFalse);
     expect(find.text("Plays your phone's alarm"), findsOneWidget);
@@ -174,19 +178,38 @@ Finder _switchOf(String title) => find.descendant(
 
 bool _isOn(WidgetTester tester, String title) => tester.widget<Switch>(_switchOf(title)).value;
 
-Future<void> _pumpSettingsTab(WidgetTester tester, _TestUserSettingsDao dao) async {
+Future<void> _pumpSettingsTab(
+  WidgetTester tester,
+  _TestUserSettingsDao dao, {
+  _TestAlarmScheduler? scheduler,
+}) async {
   // Phone width, and tall enough to show every option without scrolling.
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(402, 1200);
   addTearDown(tester.view.reset);
 
   await tester.pumpWidget(
-    Provider<AppDatabase>.value(
-      value: _TestAppDatabase(dao),
+    MultiProvider(
+      providers: [
+        Provider<AppDatabase>.value(value: _TestAppDatabase(dao)),
+        Provider<AlarmScheduler>.value(value: scheduler ?? _TestAlarmScheduler(dao)),
+      ],
       child: const MaterialApp(home: Scaffold(body: SettingsTab())),
     ),
   );
   await tester.pumpAndSettle();
+}
+
+class _TestAlarmScheduler extends Fake implements AlarmScheduler {
+  _TestAlarmScheduler(this.dao);
+
+  final _TestUserSettingsDao dao;
+
+  // How many sound changes were saved at each update.
+  final savedBeforeUpdate = <int>[];
+
+  @override
+  Future<void> updateSound() async => savedBeforeUpdate.add(dao.savedSounds.length);
 }
 
 class _TestAppDatabase extends Fake implements AppDatabase {

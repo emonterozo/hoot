@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Purple 500 from the Figma Brand variables. -->
+    <color name="hoot_icon_background">#A259FB</color>
+</resources>

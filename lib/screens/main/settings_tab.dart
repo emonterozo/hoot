@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/services.dart';
 import 'package:hoot/core/database/app_database.dart';
+import 'package:hoot/core/services/alarm_scheduler.dart';
 import 'package:hoot/screens/main/about_screen.dart';
 import 'package:hoot/screens/main/tab_header.dart';
 import 'package:hoot/theme/brand.dart';
@@ -31,8 +32,10 @@ class _SettingsTabState extends State<SettingsTab> {
   }
 
   Future<void> _setHootSound(bool isOn) async {
+    final scheduler = context.read<AlarmScheduler>();
     setState(() => _hootSound = isOn);
     await database.userSettingsDao.setEnableSound(isOn);
+    await scheduler.updateSound();
   }
 
   Future<void> _setChallenge(bool isOn) async {

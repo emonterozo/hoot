@@ -2,6 +2,7 @@ import 'package:alarm/alarm.dart' as phone;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hoot/core/daos/alarm_dao.dart';
+import 'package:hoot/core/daos/user_settings_dao.dart';
 import 'package:hoot/core/database/app_database.dart';
 import 'package:hoot/core/services/alarm_scheduler.dart';
 import 'package:hoot/core/utils/utils.dart';
@@ -85,6 +86,10 @@ void main() {
           ),
         );
       }
+      messenger.setMockMessageHandler(
+        'dev.flutter.pigeon.alarm.AlarmApi.isRinging',
+        (_) async => const StandardMessageCodec().encodeMessage([false]),
+      );
       messenger.setMockMethodCallHandler(
         const MethodChannel('flutter.baseflow.com/permissions/methods'),
         (call) async => call.method == 'requestPermissions'
@@ -97,7 +102,7 @@ void main() {
 
     test('sets one phone alarm, and switches off once beaten', () async {
       final dao = _TestAlarmDao([_alarm()]);
-      final scheduler = AlarmScheduler(dao);
+      final scheduler = AlarmScheduler(dao, _TestUserSettingsDao());
 
       await scheduler.sync(1);
       expect(await phoneIds(), [10]);
@@ -114,7 +119,7 @@ void main() {
         _alarm(),
         _alarm(id: 2, repeatDays: [1]),
       ]);
-      final scheduler = AlarmScheduler(dao);
+      final scheduler = AlarmScheduler(dao, _TestUserSettingsDao());
 
       expect(await scheduler.sync(1), isFalse);
       expect(await scheduler.sync(2), isFalse);
@@ -123,12 +128,29 @@ void main() {
       expect(dao.alarms[2]!.isEnabled, isTrue);
     });
 
+    test('plays the chosen sound, and switches the alarms already set', () async {
+      final settings = _TestUserSettingsDao();
+      final scheduler = AlarmScheduler(_TestAlarmDao([_alarm()]), settings);
+
+      await scheduler.sync(1);
+      final before = (await phone.Alarm.getAlarms()).single;
+      expect(before.assetAudioPath, isNotNull);
+      // Fails if the sound isn't bundled with the app.
+      await rootBundle.load(before.assetAudioPath!);
+
+      settings.enableSound = false;
+      await scheduler.updateSound();
+      final after = (await phone.Alarm.getAlarms()).single;
+      expect(after.assetAudioPath, isNull);
+      expect(after.dateTime, before.dateTime);
+    });
+
     test('keeps a repeating alarm on after it is beaten', () async {
       final dao = _TestAlarmDao([
         _alarm(repeatDays: [1, 3]),
       ]);
 
-      await AlarmScheduler(dao).complete(1);
+      await AlarmScheduler(dao, _TestUserSettingsDao()).complete(1);
 
       expect(await phoneIds(), unorderedEquals([11, 13]));
       expect(dao.alarms[1]!.isEnabled, isTrue);
@@ -136,7 +158,7 @@ void main() {
 
     test('on launch, keeps a waiting alarm and switches off one that has rung', () async {
       final dao = _TestAlarmDao([_alarm(), _alarm(id: 2)]);
-      final scheduler = AlarmScheduler(dao);
+      final scheduler = AlarmScheduler(dao, _TestUserSettingsDao());
       await scheduler.sync(1);
 
       await scheduler.syncAll();
@@ -159,6 +181,19 @@ AlarmData _alarm({int id = 1, int timeOfDay = 7 * 60, List<int> repeatDays = con
       challengeCount: 3,
       repeatDays: repeatDays,
     );
+
+class _TestUserSettingsDao extends Fake implements UserSettingsDao {
+  var enableSound = true;
+
+  @override
+  Future<UserSetting?> getSettings() async => UserSetting(
+    id: 1,
+    name: '',
+    onboardingCompleted: true,
+    enableSound: enableSound,
+    enableChallenge: true,
+  );
+}
 
 class _TestAlarmDao extends Fake implements AlarmDao {
   _TestAlarmDao(List<AlarmData> alarms) : alarms = {for (final a in alarms) a.id: a};
