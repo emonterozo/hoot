@@ -9,5 +9,5 @@ class History extends Table {
 
   IntColumn get challengeId => integer()();
 
-  IntColumn get challengeCount => integer().withDefault(const Constant(1))();
+  IntColumn get challengeCount => integer().withDefault(const Constant(0))();
 }

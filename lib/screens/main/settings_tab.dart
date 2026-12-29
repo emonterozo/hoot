@@ -2,11 +2,13 @@ import 'dart:math';
 
 import 'package:flutter/services.dart';
 import 'package:hoot/core/database/app_database.dart';
+import 'package:hoot/screens/main/about_screen.dart';
 import 'package:hoot/screens/main/tab_header.dart';
 import 'package:hoot/theme/brand.dart';
 import 'package:hoot/theme/type.dart';
 import 'package:hoot/widgets/art.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 
 class SettingsTab extends StatefulWidget {
@@ -21,6 +23,7 @@ class _SettingsTabState extends State<SettingsTab> {
   var _name = '';
   var _hootSound = true;
   var _challenge = true;
+  String? _version;
 
   Future<void> _setName(String name) async {
     setState(() => _name = name);
@@ -39,7 +42,9 @@ class _SettingsTabState extends State<SettingsTab> {
 
   void _openPrivacy() {}
 
-  void _openAbout() {}
+  void _openAbout() {
+    Navigator.push(context, MaterialPageRoute(builder: (context) => const AboutScreen()));
+  }
 
   @override
   void initState() {
@@ -50,13 +55,16 @@ class _SettingsTabState extends State<SettingsTab> {
 
   Future<void> _initialize() async {
     final settings = await database.userSettingsDao.getSettings();
+    if (!mounted) return;
     setState(() {
       _name = settings!.name;
       _hootSound = settings.enableSound;
       _challenge = settings.enableChallenge;
     });
 
-    // Initialize your values here.
+    // Loaded last, so the saved settings never wait for it.
+    final info = await PackageInfo.fromPlatform();
+    if (mounted) setState(() => _version = info.version);
   }
 
   @override
@@ -118,7 +126,7 @@ class _SettingsTabState extends State<SettingsTab> {
         ),
         const SizedBox(height: 12),
         Text(
-          'version 1.0.0',
+          _version == null ? '' : 'version $_version',
           textAlign: TextAlign.center,
           style: HootText.labelMD.on(Brand.grey500),
         ),

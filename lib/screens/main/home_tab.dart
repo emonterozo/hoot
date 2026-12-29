@@ -12,7 +12,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class HomeTab extends StatelessWidget {
-  const HomeTab({super.key});
+  const HomeTab({super.key, required this.onSeeAll});
+
+  final VoidCallback onSeeAll;
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +49,7 @@ class HomeTab extends StatelessWidget {
                       if (history.isNotEmpty)
                         QuietButton(
                           'See All',
-                          onPressed: () => {},
+                          onPressed: onSeeAll,
                           style: HootText.headingMD,
                           padding: const EdgeInsets.symmetric(horizontal: 12),
                         )
@@ -74,8 +76,7 @@ class HomeTab extends StatelessWidget {
                                 return HistoryCard(
                                   challengeId: record.challengeId,
                                   date: shortDate(record.scheduledAt),
-                                  details:
-                                      '${formatTime(record.scheduledAt)} · ${challenge?.name} ${record.challengeCount} ${challenge?.suffix}',
+                                  details: '${formatTime(record.scheduledAt)} · ${challenge?.name}',
                                   time: formatDuration(duration),
                                   status: getHistoryStatus(duration),
                                 );

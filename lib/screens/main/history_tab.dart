@@ -122,8 +122,7 @@ class _HistoryTabState extends State<HistoryTab> {
     return HistoryCard(
       challengeId: record.challengeId,
       date: shortDate(record.scheduledAt),
-      details:
-          '${formatTime(record.scheduledAt)} · ${challenge?.name} ${record.challengeCount} ${challenge?.suffix}',
+      details: '${formatTime(record.scheduledAt)} · ${challenge?.name}',
       time: formatDuration(duration),
       status: getHistoryStatus(duration),
     );

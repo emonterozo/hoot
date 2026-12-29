@@ -1,7 +1,10 @@
 import 'dart:async';
 
 import 'package:alarm/alarm.dart' as phone;
+import 'package:drift/drift.dart';
+import 'package:hoot/core/database/app_database.dart';
 import 'package:hoot/core/services/alarm_scheduler.dart';
+import 'package:hoot/screens/challenge/challenge_screen.dart';
 import 'package:hoot/screens/ring/ring_screen.dart';
 import 'package:hoot/widgets/snooze_snack_bar.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,11 +21,13 @@ class RingListener extends StatefulWidget {
 }
 
 class _RingListenerState extends State<RingListener> {
+  Route<bool>? _challenge;
   static const _snoozeLength = Duration(minutes: 5);
   static const _snoozeLimit = 3;
 
   late final StreamSubscription<void> _subscription;
   final _snoozes = <int, int>{};
+  final _rangAt = <int, DateTime>{};
   phone.AlarmSettings? _ringing;
   Route<void>? _route;
 
@@ -43,6 +48,9 @@ class _RingListenerState extends State<RingListener> {
     if (ringing?.id == _ringing?.id) return;
     _ringing = ringing;
     final navigator = widget.navigatorKey.currentState!;
+    if (_challenge case final challenge? when challenge.isActive) {
+      navigator.removeRoute(challenge);
+    }
     if (_route case final route?) {
       // Fades out when the alarm stops. removeRoute would close it instantly.
       if (ringing == null && route.isCurrent) {
@@ -56,6 +64,10 @@ class _RingListenerState extends State<RingListener> {
     ScaffoldMessenger.of(navigator.context).removeCurrentSnackBar();
 
     final snoozes = _snoozes[ringing.id] ?? 0;
+    if (snoozes == 0) {
+      final now = DateTime.now();
+      _rangAt[ringing.id] = ringing.dateTime.isAfter(now) ? now : ringing.dateTime;
+    }
     final route = _route = PageRouteBuilder<void>(
       fullscreenDialog: true,
       transitionDuration: const Duration(milliseconds: 300),
@@ -64,6 +76,7 @@ class _RingListenerState extends State<RingListener> {
       pageBuilder: (_, _, _) => ScaffoldMessenger(
         child: RingScreen(
           onStartChallenge: () => _startChallenge(ringing),
+          onDismiss: () => _dismiss(ringing),
           onSnooze: snoozes < _snoozeLimit ? () => _snooze(ringing) : null,
         ),
       ),
@@ -73,6 +86,21 @@ class _RingListenerState extends State<RingListener> {
       ),
     );
     navigator.push(route);
+  }
+
+  Future<void> _dismiss(phone.AlarmSettings ringing) async {
+    final database = context.read<AppDatabase>();
+    final scheduler = context.read<AlarmScheduler>();
+    _snoozes.remove(ringing.id);
+    await scheduler.complete(AlarmScheduler.alarmIdOf(ringing.id));
+    await database.historyDao.addHistory(
+      HistoryCompanion.insert(
+        scheduledAt: _rangAt[ringing.id]!,
+        completedAt: DateTime.now(),
+        challengeId: 5,
+        challengeCount: Value(0),
+      ),
+    );
   }
 
   Future<void> _snooze(phone.AlarmSettings ringing) async {
@@ -85,9 +113,29 @@ class _RingListenerState extends State<RingListener> {
   }
 
   Future<void> _startChallenge(phone.AlarmSettings ringing) async {
-    // Open the challenge here, and run the lines below only once it's done.
+    final scheduler = context.read<AlarmScheduler>();
+    final dao = context.read<AppDatabase>().alarmDao;
+    final alarmId = AlarmScheduler.alarmIdOf(ringing.id);
+
+    final alarm = await dao.getAlarm(alarmId);
+
+    if (_ringing?.id != ringing.id || (_challenge?.isActive ?? false)) return;
+
+    if (alarm != null) {
+      final route = _challenge = MaterialPageRoute<bool>(
+        builder: (_) => ChallengeScreen(
+          challengeId: alarm.challengeId,
+          count: alarm.challengeCount,
+          rangAt: _rangAt[ringing.id]!,
+        ),
+      );
+      final beaten = await widget.navigatorKey.currentState!.push(route);
+      // The user went back, so the alarm keeps ringing.
+      if (beaten != true) return;
+    }
+
     _snoozes.remove(ringing.id);
-    await context.read<AlarmScheduler>().complete(AlarmScheduler.alarmIdOf(ringing.id));
+    await scheduler.complete(alarmId);
   }
 
   @override

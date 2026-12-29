@@ -3,12 +3,23 @@ import 'package:hoot/core/daos/user_settings_dao.dart';
 import 'package:hoot/core/database/app_database.dart';
 import 'package:hoot/screens/main/settings_tab.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 
 const _sound = 'HOOT alarm sound';
 const _challenge = 'Enable challenge';
 
 void main() {
+  setUp(
+    () => PackageInfo.setMockInitialValues(
+      appName: 'HOOT',
+      packageName: 'hoot',
+      version: '1.0.0',
+      buildNumber: '1',
+      buildSignature: '',
+    ),
+  );
+
   testWidgets('shows the saved settings', (tester) async {
     await _pumpSettingsTab(
       tester,

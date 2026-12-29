@@ -66,7 +66,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Mon, Jan 5'), findsOneWidget);
-    expect(find.text('6:30 AM · Shake phone 20 times'), findsOneWidget);
+    expect(find.text('6:30 AM · Shake phone'), findsOneWidget);
     expect(find.text('3m 12s'), findsOneWidget);
     expect(find.text('On time'), findsOneWidget);
     expect(find.text('See All'), findsOneWidget);
@@ -111,6 +111,16 @@ void main() {
     ]);
   });
 
+  testWidgets('calls onSeeAll when See All is tapped', (tester) async {
+    var taps = 0;
+    await _pumpHomeTab(tester, history: Stream.value([_record()]), onSeeAll: () => taps++);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('See All'));
+
+    expect(taps, 1);
+  });
+
   testWidgets('passes the history to the weekly graph', (tester) async {
     await _pumpHomeTab(
       tester,
@@ -131,6 +141,7 @@ Future<void> _pumpHomeTab(
   WidgetTester tester, {
   String name = '',
   Stream<List<HistoryData>>? history,
+  VoidCallback? onSeeAll,
 }) async {
   // Phone width, and tall enough for the list to build every card.
   tester.view.devicePixelRatio = 1;
@@ -151,7 +162,9 @@ Future<void> _pumpHomeTab(
         ),
         _TestHistoryDao(history ?? Stream.value([])),
       ),
-      child: const MaterialApp(home: Scaffold(body: HomeTab())),
+      child: MaterialApp(
+        home: Scaffold(body: HomeTab(onSeeAll: onSeeAll ?? () {})),
+      ),
     ),
   );
 }

@@ -50,7 +50,12 @@ class _MainShellState extends State<MainScreen> {
         extendBody: true,
         body: IndexedStack(
           index: _tab.index,
-          children: [HomeTab(), const AlarmTab(), const HistoryTab(), const SettingsTab()],
+          children: [
+            HomeTab(onSeeAll: () => _open(HootTab.history)),
+            const AlarmTab(),
+            const HistoryTab(),
+            const SettingsTab(),
+          ],
         ),
         bottomNavigationBar: _NavBar(current: _tab, onSelect: _open),
       ),

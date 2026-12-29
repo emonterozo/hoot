@@ -47,7 +47,7 @@ void main() {
     }
 
     // The oldest of the 45 records is the last card.
-    expect(find.textContaining('Solve math 45 problems'), findsOneWidget);
+    expect(find.text('Sat, May 16'), findsOneWidget);
   });
 }
 

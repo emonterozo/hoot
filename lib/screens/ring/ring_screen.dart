@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/services.dart';
+import 'package:hoot/core/database/app_database.dart';
 import 'package:hoot/theme/brand.dart';
 import 'package:hoot/theme/type.dart';
 import 'package:hoot/widgets/art.dart';
@@ -9,14 +10,22 @@ import 'package:hoot/widgets/buttons.dart';
 import 'package:hoot/widgets/night_sky.dart';
 import 'package:hoot/widgets/raised_button.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 class RingScreen extends StatefulWidget {
-  const RingScreen({super.key, required this.onStartChallenge, required this.onSnooze});
+  const RingScreen({
+    super.key,
+    required this.onStartChallenge,
+    required this.onDismiss,
+    required this.onSnooze,
+  });
 
   final VoidCallback onStartChallenge;
 
   // Null when there are no snoozes left.
   final VoidCallback? onSnooze;
+
+  final VoidCallback onDismiss;
 
   @override
   State<RingScreen> createState() => _RingScreenState();
@@ -201,7 +210,17 @@ class _RingScreenState extends State<RingScreen> with SingleTickerProviderStateM
     height: 88,
     color: Brand.white,
     edgeColor: Brand.purple300,
-    onPressed: () => setState(() => _stopped = true),
+    onPressed: () async {
+      final database = context.read<AppDatabase>();
+      final userSettings = await database.userSettingsDao.getSettings();
+      if (!mounted) return;
+      final challengeOn = userSettings?.enableChallenge ?? true;
+      if (challengeOn) {
+        setState(() => _stopped = true);
+      } else {
+        widget.onDismiss();
+      }
+    },
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [

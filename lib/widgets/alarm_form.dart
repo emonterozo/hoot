@@ -3,7 +3,6 @@ import 'dart:math';
 import 'package:drift/drift.dart' show Value;
 import 'package:hoot/core/database/app_database.dart';
 import 'package:hoot/core/services/alarm_scheduler.dart';
-import 'package:hoot/core/utils/constants.dart';
 import 'package:hoot/core/utils/utils.dart';
 import 'package:hoot/theme/brand.dart';
 import 'package:hoot/theme/type.dart';
@@ -29,8 +28,8 @@ Future<void> showAlarmForm(BuildContext context, {AlarmData? alarm}) {
       onSave: (entry) async {
         Navigator.pop(sheet);
 
-        // Surprise me picks any challenge. Otherwise keep the chosen one.
-        final ids = challenges.keys.toList();
+        // Surprise me picks any challenge in the form. Otherwise keep the chosen one.
+        const ids = _AlarmFormState._challengeIds;
         final id = entry.isRandom.value
             ? ids[Random().nextInt(ids.length)]
             : entry.challengeId.value;

@@ -42,6 +42,11 @@ dependencies:
   provider: ^6.1.6
   alarm: ^5.15.0
   permission_handler: ^13.1.1
+  mobile_scanner: ^7.5.1
+  sensors_plus: ^7.1.1
+  wakelock_plus: ^1.8.2
+  url_launcher: ^6.3.3
+  package_info_plus: ^10.2.2
 dev_dependencies:
   flutter_test:
     sdk: flutter

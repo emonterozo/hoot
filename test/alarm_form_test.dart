@@ -95,7 +95,7 @@ void main() {
     testWidgets('saves the chosen challenge and the trimmed name', (tester) async {
       final saved = await _pumpForm(tester);
 
-      await tester.tap(find.text('Walk'));
+      await tester.tap(find.text('Take\nsteps'));
       await tester.enterText(find.byType(TextField), '  Gym ');
       await tester.tap(find.text('Save alarm'));
 
@@ -108,7 +108,7 @@ void main() {
 
       await tester.tap(find.text('Surprise me'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Walk'), warnIfMissed: false);
+      await tester.tap(find.text('Take\nsteps'), warnIfMissed: false);
       await tester.tap(find.text('Save alarm'));
       expect(saved.last.isRandom.value, isTrue);
 
@@ -138,7 +138,7 @@ void main() {
     testWidgets('adds and schedules a new alarm', (tester) async {
       final app = await _openSheet(tester);
 
-      await tester.tap(find.text('Walk'));
+      await tester.tap(find.text('Take\nsteps'));
       await tester.tap(find.text('Save alarm'));
       await tester.pumpAndSettle();
 
@@ -150,15 +150,18 @@ void main() {
     });
 
     testWidgets('picks a real challenge for Surprise me', (tester) async {
-      final app = await _openSheet(tester);
+      // The pick is random, so try enough times to catch a bad one.
+      for (var i = 0; i < 30; i++) {
+        final app = await _openSheet(tester);
 
-      await tester.tap(find.text('Surprise me'));
-      await tester.tap(find.text('Save alarm'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Surprise me'));
+        await tester.tap(find.text('Save alarm'));
+        await tester.pumpAndSettle();
 
-      expect(app.saved!.isRandom.value, isTrue);
-      expect(challenges.keys, contains(app.saved!.challengeId.value));
-      _expectCountInRange(app.saved!);
+        expect(app.saved!.isRandom.value, isTrue);
+        expect(app.saved!.challengeId.value, isIn([1, 2, 3, 4]));
+        _expectCountInRange(app.saved!);
+      }
     });
 
     testWidgets('updates and reschedules an edited alarm', (tester) async {

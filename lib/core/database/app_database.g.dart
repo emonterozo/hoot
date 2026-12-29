@@ -856,7 +856,7 @@ class $HistoryTable extends History with TableInfo<$HistoryTable, HistoryData> {
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultValue: const Constant(1),
+    defaultValue: const Constant(0),
   );
   @override
   List<GeneratedColumn> get $columns => [id, scheduledAt, completedAt, challengeId, challengeCount];

@@ -47,8 +47,7 @@ HistoryStatus getHistoryStatus(Duration duration) {
   return HistoryStatus.onTime;
 }
 
-({HootArt art, int max, int min, String name, int step, String suffix})? getChallenge(int id) =>
-    challenges[id];
+({HootArt art, int max, int min, String name, int step})? getChallenge(int id) => challenges[id];
 
 int randomCount(int challengeId) {
   final c = challenges[challengeId]!;

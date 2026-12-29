@@ -31,11 +31,20 @@ enum HootArt {
   iconPrivacy('icon-privacy'),
   iconAbout('icon-about'),
   iconNext('icon-next'),
+  iconClose('icon-close'),
+  iconAlert('icon-alert'),
+  iconMail('icon-mail'),
+  iconCode('icon-code'),
   challengeMath('challenge-math'),
   challengeScan('challenge-qr-scan'),
   challengeShakePhone('challenge-shake-phone'),
   challengeWalkSteps('challenge-walk-steps'),
+  challengeNone('challenge-none'),
   emptyState('empty-state'),
+  phoneAwake('phone-awake'),
+  phoneAsleep('phone-asleep'),
+  morning('morning'),
+  owlWaving('owl-waving'),
   settingsNight('settings-night');
 
   const HootArt(this.file);

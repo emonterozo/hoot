@@ -4,6 +4,10 @@
 <dict>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+    <key>NSCameraUsageDescription</key>
+    <string>HOOT uses the camera for the Scan QR code challenge.</string>
+    <key>NSMotionUsageDescription</key>
+    <string>HOOT counts your shakes and steps to turn off the alarm.</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
