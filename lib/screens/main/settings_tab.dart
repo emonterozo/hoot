@@ -11,6 +11,7 @@ import 'package:hoot/widgets/art.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class SettingsTab extends StatefulWidget {
   const SettingsTab({super.key});
@@ -21,6 +22,7 @@ class SettingsTab extends StatefulWidget {
 
 class _SettingsTabState extends State<SettingsTab> {
   AppDatabase get database => context.read<AppDatabase>();
+  static const _privacyUrl = 'https://emonterozo.github.io/hoot/privacy_policy.html';
   var _name = '';
   var _hootSound = true;
   var _challenge = true;
@@ -43,7 +45,17 @@ class _SettingsTabState extends State<SettingsTab> {
     await database.userSettingsDao.setEnableChallenge(isOn);
   }
 
-  void _openPrivacy() {}
+  Future<void> _openPrivacy() async {
+    final messenger = ScaffoldMessenger.of(context);
+    var opened = false;
+    try {
+      opened = await launchUrl(Uri.parse(_privacyUrl));
+    } on PlatformException {
+      // Handled below, the same as having no browser.
+    }
+    if (opened) return;
+    messenger.showSnackBar(const SnackBar(content: Text("Couldn't open the privacy policy.")));
+  }
 
   void _openAbout() {
     Navigator.push(context, MaterialPageRoute(builder: (context) => const AboutScreen()));
